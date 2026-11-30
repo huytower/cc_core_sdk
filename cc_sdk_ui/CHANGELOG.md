@@ -10,6 +10,9 @@
 
 ### Fixed
 
+- `CcQuickDateRow`: the label took the whole width, so the buttons always sat
+  on a second line. Label and buttons now share one line, and wrap only where
+  they do not fit.
 - `CcPickerSheetFrame`: action buttons that do not fit side by side (long
   labels, large text) now stack instead of overflowing.
 - `CcBodyShowMessage` (used by `CcDialogHelper.showMessageBottomSheet`): the
