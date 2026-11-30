@@ -69,4 +69,43 @@ void main() {
     );
     expect(find.byType(CcDividerHorizontalLine), findsNWidgets(2));
   });
+
+  testWidgets('group: a collapsed group shows only its header', (tester) async {
+    var collapsed = false;
+    await _pump(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) => CcSettingsGroup(
+          title: 'Preferences',
+          collapsed: collapsed,
+          onToggle: () => setState(() => collapsed = !collapsed),
+          items: const [Text('a'), Text('b')],
+        ),
+      ),
+    );
+    // One under the header, one between the rows.
+    expect(find.byType(CcDividerHorizontalLine), findsNWidgets(2));
+
+    await tester.tap(_text('Preferences'));
+    await tester.pumpAndSettle();
+    expect(find.text('a'), findsNothing);
+    expect(find.byType(CcDividerHorizontalLine), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.keyboard_arrow_down_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('a'), findsOneWidget);
+  });
+
+  testWidgets('group: a title alone neither collapses nor shows a chevron', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const CcSettingsGroup(title: 'About', items: [Text('a')]),
+    );
+
+    expect(_text('About'), findsOneWidget);
+    expect(find.text('a'), findsOneWidget);
+    expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNothing);
+  });
 }

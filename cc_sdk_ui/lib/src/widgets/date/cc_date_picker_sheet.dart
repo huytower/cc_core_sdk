@@ -44,7 +44,6 @@ class CcDatePickerSheet extends StatefulWidget {
   }) {
     return CcAdaptiveBottomSheet.show<DateTime>(
       context: context,
-      backgroundColor: null,
       builder: (_) => CcDatePickerSheet(
         initialDate: initialDate,
         firstDate: firstDate,
@@ -125,19 +124,8 @@ class _CcDatePickerSheetState extends State<CcDatePickerSheet> {
     final scheme = context.ccColorScheme;
     final localizations = MaterialLocalizations.of(context);
     final arrowSize = context.respIconSize(baseSize: 18);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [scheme.primary, scheme.primaryContainer],
-        ),
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(context.respDim(12)),
-        ),
-      ),
+    return Padding(
+      padding: EdgeInsets.all(context.respPadding(CcPaddingParams.SPACE_LG)),
       child: Row(
         children: [
           IconButton(
@@ -145,7 +133,7 @@ class _CcDatePickerSheetState extends State<CcDatePickerSheet> {
             tooltip: localizations.previousMonthTooltip,
             icon: Icon(
               Icons.chevron_left_rounded,
-              color: scheme.onPrimary,
+              color: scheme.onSurface,
               size: arrowSize,
             ),
             padding: EdgeInsets.zero,
@@ -164,7 +152,7 @@ class _CcDatePickerSheetState extends State<CcDatePickerSheet> {
                     maxLines: 1,
                     align: Alignment.center,
                     textStyle: context.ccTextTheme.labelLarge?.copyWith(
-                      color: scheme.onPrimary,
+                      color: scheme.onSurface,
                       fontWeight: CcTypographyParams.bold,
                     ),
                   ),
@@ -173,7 +161,7 @@ class _CcDatePickerSheetState extends State<CcDatePickerSheet> {
                     _hasYearPickerOpen
                         ? Icons.arrow_drop_up_rounded
                         : Icons.arrow_drop_down_rounded,
-                    color: scheme.onPrimary,
+                    color: scheme.onSurface,
                     size: context.respIconSize(baseSize: 20),
                   ),
                 ],
@@ -185,7 +173,7 @@ class _CcDatePickerSheetState extends State<CcDatePickerSheet> {
             tooltip: localizations.nextMonthTooltip,
             icon: Icon(
               Icons.chevron_right_rounded,
-              color: scheme.onPrimary,
+              color: scheme.onSurface,
               size: arrowSize,
             ),
             padding: EdgeInsets.zero,

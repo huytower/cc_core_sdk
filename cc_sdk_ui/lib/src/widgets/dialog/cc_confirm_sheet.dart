@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../export_cc_sdk_ui.dart';
 
-/// A centred confirmation bottom sheet: a round tinted [icon], a bold
-/// [title], an optional [highlight] line (for example the account or item
-/// concerned), the [message], an optional [extra] widget (for example a
-/// link), then Cancel and the confirm button side by side.
+/// A centred confirmation bottom sheet on a [CcSheetCard]: a highlighted
+/// [icon], a bold [title], an optional [highlight] line (for example the
+/// account or item concerned), the [message], an optional [extra] widget (for
+/// example a link), then Cancel and the confirm button side by side.
 ///
 /// [tone] picks error colours ([CcConfirmTone.destructive], the default) or
-/// primary colours. Cancel defaults to `MaterialLocalizations`.
+/// the [CcSheetTheme] highlight with a primary button. Cancel defaults to `MaterialLocalizations`.
 ///
 /// [show] returns `true` when confirmed and `false` when cancelled or
 /// dismissed; the caller then runs the action.
@@ -68,11 +68,6 @@ class CcConfirmSheet extends StatelessWidget {
   }) async {
     final confirmed = await CcAdaptiveBottomSheet.show<bool>(
       context: context,
-      hasScrollControlled: false,
-      backgroundColor: context.ccColorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => CcConfirmSheet(
         icon: icon,
         title: title,
@@ -91,65 +86,39 @@ class CcConfirmSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
-    final toneColor = tone == CcConfirmTone.destructive
-        ? scheme.error
-        : scheme.primary;
+    final hasDanger = tone == CcConfirmTone.destructive;
+    final toneColor = hasDanger ? scheme.error : scheme.primary;
+    final accent = hasDanger ? scheme.error : CcSheetTheme.of(context).accent;
     final label = highlight;
-    // Scrolls in landscape (short window) instead of overflowing.
-    return CcLandscapeScrollable(
-      child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(
-            context.respPadding(CcPaddingParams.SPACE_LG),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildIcon(context, toneColor),
-              const CcSpaceMD(),
-              _buildTitle(context),
-              if (label != null && label.isNotEmpty) ...[
-                const CcSpaceXS(),
-                _buildHighlight(context, label, toneColor),
-              ],
-              const CcSpaceSM(),
-              _buildMessage(context),
-              if (extra != null) ...[const CcSpaceSM(), extra!],
-              const CcSpaceLG(),
-              _buildActions(context, toneColor),
-            ],
-          ),
+    final side = context.respPadding(CcPaddingParams.SPACE_LG);
+    // Scrolls when the content is taller than the window.
+    return SingleChildScrollView(
+      child: CcSheetCard(
+        accent: accent,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CcSheetHeader(title: title, icon: icon, accent: accent),
+            Padding(
+              padding: EdgeInsets.fromLTRB(side, 0, side, side),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (label != null && label.isNotEmpty) ...[
+                    _buildHighlight(context, label, toneColor),
+                    const CcSpaceSM(),
+                  ],
+                  if (message.isNotEmpty) _buildMessage(context),
+                  if (extra != null) ...[const CcSpaceSM(), extra!],
+                  const CcSpaceLG(),
+                  _buildActions(context, toneColor),
+                ],
+              ),
+            ),
+          ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildIcon(BuildContext context, Color toneColor) {
-    return Center(
-      child: Container(
-        padding: EdgeInsets.all(context.respDim(14)),
-        decoration: BoxDecoration(
-          color: toneColor.withValues(alpha: 0.12),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          icon,
-          color: toneColor,
-          size: context.respIconSize(baseSize: 28),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTitle(BuildContext context) {
-    return CcText(
-      title,
-      align: Alignment.center,
-      textAlign: TextAlign.center,
-      textStyle: context.ccTextTheme.titleLarge?.copyWith(
-        fontWeight: FontWeight.bold,
-        color: context.ccColorScheme.onSurface,
       ),
     );
   }
