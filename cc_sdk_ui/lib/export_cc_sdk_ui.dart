@@ -146,6 +146,8 @@ export 'package:cc_sdk_ui/src/widgets/input/cc_phone_number_input.dart';
 export 'package:cc_sdk_ui/src/widgets/keypad/cc_keypad_labels.dart';
 export 'package:cc_sdk_ui/src/widgets/keypad/cc_keypad_panel.dart';
 export 'package:cc_sdk_ui/src/widgets/keypad/cc_numeric_keypad.dart';
+// Label Widgets
+export 'package:cc_sdk_ui/src/widgets/label/cc_ticket_label.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/cc_adaptive_navigation_scaffold.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/cc_curved_navigation_bar.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/cc_curved_navigation_item.dart';

@@ -14,6 +14,7 @@ is part of the **Hybrid-Shell Super App Architecture**, providing responsive, de
 - **Form Elements**: Input fields, text fields, and form validators
 - **Loaders & Indicators**: Loading spinners, progress indicators, and skeleton loaders
 - **Layout Components**: Flexible containers, cards, and dividers
+- **Labels**: `CcTicketLabel`, a voucher-shaped label for short titles
 - **Text & Typography**: Custom text widgets with consistent styling
 - **Animations**: Common animations like fade, scale, and custom transitions
 

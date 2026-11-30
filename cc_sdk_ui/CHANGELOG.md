@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- `CcTicketLabel`: a small voucher-shaped label for a short title (scalloped
+  sides, two perforation lines with notches, soft shadow) with a configurable
+  `backgroundColor` and `foregroundColor`.
+
 ### Fixed
 
 - `CcPickerSheetFrame`: action buttons that do not fit side by side (long
