@@ -5,8 +5,9 @@ import '../../../export_cc_sdk_ui.dart';
 /// A labelled date field with one-tap "today" / "yesterday" buttons and a
 /// calendar icon (for a full picker such as [CcDatePickerSheet]).
 ///
-/// Lays out as a [Wrap], so in a narrow column the buttons drop to the next
-/// line instead of overflowing.
+/// The label sits at the start and the buttons at the end of one line. It lays
+/// out as a [Wrap], so where both do not fit the buttons drop to the next line
+/// instead of overflowing.
 ///
 /// ```dart
 /// CcQuickDateRow(
@@ -46,41 +47,49 @@ class CcQuickDateRow extends StatelessWidget {
     final scheme = context.ccColorScheme;
     final now = DateTime.now();
 
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: context.respDim(8),
-      runSpacing: context.respDim(8),
-      children: [
-        CcText(
-          label,
-          textStyle: context.ccTextTheme.labelMedium?.copyWith(
-            color: scheme.onSurfaceVariant,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
+    // The whole width where there is one, so the line spreads end to end.
+    return LayoutBuilder(
+      builder: (context, constraints) => SizedBox(
+        width: constraints.hasBoundedWidth ? constraints.maxWidth : null,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: context.respDim(8),
+          runSpacing: context.respDim(8),
           children: [
-            _buildQuickDateButton(context, todayLabel, now),
-            const CcSpaceSM(),
-            _buildQuickDateButton(
-              context,
-              yesterdayLabel,
-              now.subtract(const Duration(days: 1)),
-            ),
-            const CcSpaceSM(),
-            CcBouncing(
-              onTap: onCalendarTap,
-              child: Icon(
-                Icons.calendar_month,
-                size: context.respIconSize(baseSize: 18),
-                color: scheme.outline,
+            // A plain Text: CcText takes the full width, which would push the
+            // buttons onto their own line.
+            Text(
+              label,
+              style: context.ccTextTheme.labelMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+                fontWeight: FontWeight.bold,
               ),
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildQuickDateButton(context, todayLabel, now),
+                const CcSpaceSM(),
+                _buildQuickDateButton(
+                  context,
+                  yesterdayLabel,
+                  now.subtract(const Duration(days: 1)),
+                ),
+                const CcSpaceSM(),
+                CcBouncing(
+                  onTap: onCalendarTap,
+                  child: Icon(
+                    Icons.calendar_month,
+                    size: context.respIconSize(baseSize: 18),
+                    color: scheme.outline,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
-      ],
+      ),
     );
   }
 

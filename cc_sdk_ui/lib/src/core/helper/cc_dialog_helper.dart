@@ -53,24 +53,17 @@ class CcDialogHelper {
     String? confirmText,
     String? cancelText,
     VoidCallback? onConfirm,
+    IconData icon = Icons.info_outline_rounded,
   }) async {
     return CcAdaptiveBottomSheet.show<bool>(
       context: context,
       hasDrag: enableDrag,
       hasDismissible: enableDrag,
-      hasSafeArea: false,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
-      ),
-      backgroundColor: context.ccColorScheme.surface,
-      // Landscape (a tablet held sideways): the default 9/16-height cap is
-      // too short for longer messages, so let the sheet use the height it
-      // needs and scroll past it. Portrait keeps the default behaviour.
-      hasScrollControlled:
-          MediaQuery.orientationOf(context) == Orientation.landscape,
-      builder: (innerContext) => CcLandscapeScrollable(
+      // Sized to its content, and scrolling when that exceeds the window.
+      builder: (innerContext) => SingleChildScrollView(
         child: CcBodyShowMessage(
           title: title,
+          icon: icon,
           confirmText: confirmText,
           cancelText: cancelText,
           hasOnlyConfirm: hasOnlyConfirm,

@@ -5,13 +5,48 @@ import '../../../export_cc_sdk_ui.dart';
 /// A rounded, outlined surface stacking settings rows (usually
 /// [CcSettingsTile]s) with a thin divider between them.
 ///
+/// With a [title] the group gets a header row. With [onToggle] too, tapping the
+/// header asks the owner to flip [collapsed], which hides the rows; the owner
+/// keeps that state (and saves it, if it should last).
+///
 /// ```dart
-/// CcSettingsGroup(items: [languageTile, currencyTile, themeTile])
+/// CcSettingsGroup(
+///   title: 'Preferences',
+///   collapsed: collapsed,
+///   onToggle: () => setState(() => collapsed = !collapsed),
+///   items: [languageTile, currencyTile, themeTile],
+/// )
 /// ```
 class CcSettingsGroup extends StatelessWidget {
-  const CcSettingsGroup({super.key, required this.items});
+  const CcSettingsGroup({
+    super.key,
+    required this.items,
+    this.title,
+    this.titleBadge,
+    this.collapsed = false,
+    this.onToggle,
+  }) : assert(
+         title != null ||
+             (titleBadge == null && onToggle == null && !collapsed),
+         'A group needs a title to have a badge or to collapse.',
+       );
 
   final List<Widget> items;
+
+  /// Header text; null for a group without a header.
+  final String? title;
+
+  /// Sits after the [title], e.g. a dot pointing at something inside a
+  /// collapsed group.
+  final Widget? titleBadge;
+
+  /// Hides the rows, leaving only the header.
+  final bool collapsed;
+
+  /// Makes the header tappable and shows its chevron.
+  final VoidCallback? onToggle;
+
+  static const Duration _duration = Duration(milliseconds: 220);
 
   @override
   Widget build(BuildContext context) {
@@ -28,13 +63,81 @@ class CcSettingsGroup extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) CcDividerHorizontalLine(color: lineColor),
-            items[i],
-          ],
+          if (title != null) _buildHeader(context, title!),
+          // Rows grow out of the header and fold back into it.
+          AnimatedSize(
+            duration: _duration,
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: collapsed
+                ? const SizedBox(width: double.infinity)
+                : _buildRows(lineColor),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, String text) {
+    final scheme = context.ccColorScheme;
+    final header = CcSymmetricPadding(
+      horizontal: CcPaddingParams.SPACE_LG,
+      vertical: CcPaddingParams.SPACE_LG,
+      child: Row(
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: CcText(
+                    text,
+                    textStyle: context.ccTextTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: scheme.primary,
+                    ),
+                  ),
+                ),
+                if (titleBadge != null) ...[const CcSpaceSM(), titleBadge!],
+              ],
+            ),
+          ),
+          if (onToggle != null)
+            AnimatedRotation(
+              turns: collapsed ? 0 : 0.5,
+              duration: _duration,
+              child: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: context.respIconSize(baseSize: 22),
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+        ],
+      ),
+    );
+    if (onToggle == null) return header;
+    return Semantics(
+      button: true,
+      expanded: !collapsed,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onToggle,
+        child: header,
+      ),
+    );
+  }
+
+  Widget _buildRows(Color lineColor) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          // The first divider separates the rows from the header.
+          if (i > 0 || title != null) CcDividerHorizontalLine(color: lineColor),
+          items[i],
+        ],
+      ],
     );
   }
 }

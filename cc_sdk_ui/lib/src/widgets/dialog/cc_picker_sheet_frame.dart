@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../export_cc_sdk_ui.dart';
 
-/// The frame shared by picker and info bottom sheets: a [CcSheetHeader] (or a
-/// custom [header]), the [body] on a tinted surface, and an optional action
+/// The frame shared by picker and info bottom sheets: a [CcSheetCard] with a
+/// [CcSheetHeader] (or a custom [header]), the [body] and an optional action
 /// row. Scrolls in landscape (a short window) instead of overflowing, and
 /// keeps clear of the bottom system bar.
 ///
@@ -77,41 +77,36 @@ class CcPickerSheetFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final headerWidget =
         header ??
-        CcSheetHeader(title: title!, icon: icon, trailing: headerTrailing);
+        CcSheetHeader(
+          title: title!,
+          icon: icon,
+          trailing: headerTrailing,
+          // A list keeps its room: the header stays small.
+          compact: hasScrollableBody ? true : null,
+        );
     if (!hasScrollableBody) {
-      return CcLandscapeScrollable(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [headerWidget, _buildTinted(context, body)],
-        ),
+      return SingleChildScrollView(
+        child: _buildCard(context, headerWidget, body),
       );
     }
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * maxHeightFactor,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          headerWidget,
-          Flexible(child: _buildTinted(context, Flexible(child: body))),
-        ],
-      ),
+      child: _buildCard(context, headerWidget, Flexible(child: body)),
     );
   }
 
-  /// The body on the tinted surface, then the actions and the bottom inset.
-  Widget _buildTinted(BuildContext context, Widget content) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: context.ccColorScheme.surfaceContainerHighest,
-      ),
+  /// The header, the body, then the actions.
+  Widget _buildCard(BuildContext context, Widget top, Widget content) {
+    return CcSheetCard(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          top,
           content,
           if (onConfirm != null) _buildActions(context),
-          SizedBox(height: MediaQuery.paddingOf(context).bottom + 4),
+          const CcSpaceXS(),
         ],
       ),
     );

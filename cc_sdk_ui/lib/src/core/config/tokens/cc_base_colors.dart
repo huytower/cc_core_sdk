@@ -99,6 +99,10 @@ class CcBaseColors {
   static const Color yellow100 = Color(0xFFFEF9C3);
   static const Color yellow50 = Color(0xFFFEFCE8);
 
+  // -- Orange Palette
+  static const Color orange400 = Color(0xFFFB923C);
+  static const Color orange700 = Color(0xFFC2410C);
+
   // -- Status Palette
   static const Color errorRed = Color(0xFFEF4444);
   static const Color successGreen = Color(0xFF10B981);

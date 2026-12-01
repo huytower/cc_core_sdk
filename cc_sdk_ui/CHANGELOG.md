@@ -4,12 +4,31 @@
 
 ### Added
 
+- `CcSheetCard`, the floating washed surface of every sheet, and
+  `CcSheetTheme`, its highlight colours set once in the app theme.
+  `showMessageBottomSheet` and `CcBodyShowMessage` take an `icon`.
+- `CcSpotlightSheetFrame`: a floating bottom sheet with a colour wash, faint
+  dots (`CcDotFadePainter`) and a raised icon, described by
+  `CcSheetSpotlight`. `CcWheelSheetFrame`, `CcWeekdayPickerSheet` and
+  `CcYearWheelSheet` take a `spotlight`; `CcHorizontalWheel` takes a `selectedColor`.
+- `CcBaseColors.orange400` and `orange700`.
+- `CcSettingsGroup`: optional header (`title`, `titleBadge`) and collapsing
+  rows (`collapsed`, `onToggle`); the owner keeps the state.
+- `CcHorizontalWheel`: a horizontal row whose centred choice is selected
+  (three in view, faded sides, free fling that rests on a whole choice;
+  long labels shrink together, so neighbours never touch), with its
+  `CcItemSnapPhysics`.
+- `CcYearWheelSheet` and `CcDateWheelSheet` (month, day, year) built on it,
+  with their shared `CcWheelSheetFrame`.
 - `CcTicketLabel`: a small voucher-shaped label for a short title (scalloped
   sides, two perforation lines with notches, soft shadow) with a configurable
   `backgroundColor` and `foregroundColor`.
 
 ### Fixed
 
+- `CcQuickDateRow`: the label took the whole width, so the buttons always sat
+  on a second line. Label and buttons now share one line, and wrap only where
+  they do not fit.
 - `CcPickerSheetFrame`: action buttons that do not fit side by side (long
   labels, large text) now stack instead of overflowing.
 - `CcBodyShowMessage` (used by `CcDialogHelper.showMessageBottomSheet`): the
@@ -143,6 +162,13 @@
 
 ### Changed
 
+- Every sheet frame (`CcPickerSheetFrame`, `CcWheelSheetFrame`,
+  `CcConfirmSheet`, `CcBodyShowMessage`) is a `CcSheetCard`.
+  `CcSheetHeader` is no longer a primary gradient bar: it draws a highlighted
+  icon and texts on the surface (new `compact`, `accent`). Custom
+  `headerTrailing` widgets must use on-surface colours.
+- `CcWeekdayPickerSheet` picks on a `CcHorizontalWheel` instead of a grid:
+  one confirm button (new `confirmLabel`), dismissing cancels.
 - `CcTwoColumn.shouldUse` (and so `CcTwoColumnPair`, `CcFormTwoColumn`) now
   requires the window's shortest side to be at least 600 dp, not only its
   width: a phone held sideways (e.g. 844×390) keeps one column even in an app

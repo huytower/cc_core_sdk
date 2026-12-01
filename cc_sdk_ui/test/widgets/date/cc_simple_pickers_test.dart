@@ -70,25 +70,56 @@ void main() {
     expect(year, isNull);
   });
 
-  testWidgets('weekday picker: names shown, Sunday is 7', (tester) async {
-    final day = await _openAndRun<int>(
-      tester,
-      (context) => CcWeekdayPickerSheet.show(
-        context,
-        title: 'Check day',
-        weekdayNames: _names,
-        initialWeekday: DateTime.monday,
-      ),
-      () async {
-        for (final name in _names) {
-          expect(_text(name), findsOneWidget);
-        }
-        await tester.tap(_text('Sun'));
-        await tester.pump();
-        await tester.tap(_text('OK'));
-      },
-    );
+  Future<int?> pickWeekday(
+    WidgetTester tester,
+    int initial,
+    Future<void> Function() interact,
+  ) => _openAndRun<int>(
+    tester,
+    (context) => CcWeekdayPickerSheet.show(
+      context,
+      title: 'Check day',
+      weekdayNames: _names,
+      initialWeekday: initial,
+      confirmLabel: 'Select',
+    ),
+    interact,
+  );
+
+  testWidgets('weekday picker: opens on the day, Sunday is 7', (tester) async {
+    final day = await pickWeekday(tester, DateTime.saturday, () async {
+      expect(find.byType(CcHorizontalWheel), findsOneWidget);
+      expect(
+        tester.getCenter(find.text('Sat')).dx,
+        closeTo(tester.getCenter(find.byType(CcHorizontalWheel)).dx, 0.5),
+      );
+      await tester.tap(find.text('Sun'));
+      await tester.pumpAndSettle();
+      await tester.tap(_text('Select'));
+    });
     expect(day, DateTime.sunday);
+  });
+
+  testWidgets('weekday picker: a swipe changes the day', (tester) async {
+    final day = await pickWeekday(tester, DateTime.monday, () async {
+      await tester.fling(
+        find.byType(CcHorizontalWheel),
+        const Offset(-150, 0),
+        600,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(_text('Select'));
+    });
+    expect(day, greaterThan(DateTime.monday));
+  });
+
+  testWidgets('weekday picker: dismissing returns null', (tester) async {
+    final day = await pickWeekday(
+      tester,
+      DateTime.monday,
+      () => tester.tapAt(const Offset(200, 20)),
+    );
+    expect(day, isNull);
   });
 
   testWidgets('text input: save is off while blank, returns trimmed text', (

@@ -58,6 +58,7 @@ class _CcYearPickerSheetState extends State<CcYearPickerSheet> {
   Widget build(BuildContext context) {
     return CcPickerSheetFrame(
       title: widget.title,
+      icon: Icons.event_rounded,
       body: CcYearGrid(
         firstYear: widget.firstYear,
         lastYear: widget.lastYear,

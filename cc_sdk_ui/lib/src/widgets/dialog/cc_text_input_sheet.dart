@@ -77,6 +77,7 @@ class _CcTextInputSheetState extends State<CcTextInputSheet> {
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: CcPickerSheetFrame(
         title: widget.title,
+        icon: Icons.edit_rounded,
         body: Padding(
           padding: EdgeInsets.all(
             context.respPadding(CcPaddingParams.SPACE_LG),
