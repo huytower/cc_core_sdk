@@ -10,14 +10,24 @@ import '../../../export_cc_sdk_ui.dart';
 /// CcFormCard(child: Column(children: [nameField, noteField]))
 /// ```
 class CcFormCard extends StatelessWidget {
-  const CcFormCard({super.key, required this.child});
+  const CcFormCard({
+    super.key,
+    required this.child,
+    this.bleedCoverEnd = false,
+  });
 
   final Widget child;
+
+  /// On a flip phone cover the card runs to the screen edge (see
+  /// [CcContentPadding.bleedEnd]); wrap its text and controls in
+  /// [CcContentPadding] to keep them clear of the status column.
+  final bool bleedCoverEnd;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
     return CcContentPadding(
+      bleedEnd: bleedCoverEnd,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: scheme.primaryContainer.withAlpha(5),

@@ -20,10 +20,18 @@ class CcContentInset extends StatelessWidget {
     super.key,
     required this.child,
     this.maxWidth = CcMaxWidth.contentWidth,
+    this.endExtra,
   });
 
   final Widget child;
   final double maxWidth;
+
+  /// Extra room kept clear on the trailing side only, for [CcContentPadding]
+  /// children — a flip phone cover's status column (see
+  /// [CcSideSafeArea.coverEndInsetOf]). Carousels ignore it and scroll under
+  /// that column to the screen edge. Null keeps the enclosing area's value
+  /// (0 outside one), so other windows are unchanged.
+  final double? endExtra;
 
   /// The inset on each side for widgets inside this area; 0 outside one, and
   /// 0 inside a [CcContentPadding] (already applied there).
@@ -31,6 +39,18 @@ class CcContentInset extends StatelessWidget {
       context
           .dependOnInheritedWidgetOfExactType<_CcContentInsetScope>()
           ?.inset ??
+      0;
+
+  /// The trailing [endExtra] for widgets inside this area; 0 outside one.
+  static double endExtraOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_CcContentInsetScope>()
+          ?.endExtra ??
+      0;
+
+  /// Like [endExtraOf], without registering a dependency.
+  static double endExtraRead(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_CcContentInsetScope>()?.endExtra ??
       0;
 
   /// Like [of], without registering a dependency — for callbacks outside
@@ -45,6 +65,7 @@ class CcContentInset extends StatelessWidget {
         inset: constraints.hasBoundedWidth
             ? CcMaxWidth.insetFor(constraints.maxWidth, maxWidth: maxWidth)
             : 0,
+        endExtra: endExtra ?? CcContentInset.endExtraOf(context),
         child: child,
       ),
     );
@@ -58,25 +79,48 @@ class CcContentInset extends StatelessWidget {
 /// Always keeps the same widget shape (a 0 inset just pads by 0), so state
 /// below survives the window crossing the content width.
 class CcContentPadding extends StatelessWidget {
-  const CcContentPadding({super.key, required this.child});
+  const CcContentPadding({
+    super.key,
+    required this.child,
+    this.bleedEnd = false,
+  });
 
   final Widget child;
 
+  /// Leaves the trailing [CcContentInset.endExtraOf] unpadded and keeps it in
+  /// scope for [child], so a container (a form card) can run to the screen
+  /// edge on a flip phone cover while its text and controls opt back in with a
+  /// plain [CcContentPadding]. No effect where that extra is 0.
+  final bool bleedEnd;
+
   @override
   Widget build(BuildContext context) {
+    final endExtra = CcContentInset.endExtraOf(context);
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: CcContentInset.of(context)),
-      child: _CcContentInsetScope(inset: 0, child: child),
+      padding: EdgeInsets.only(
+        left: CcContentInset.of(context),
+        right: CcContentInset.of(context) + (bleedEnd ? 0 : endExtra),
+      ),
+      child: _CcContentInsetScope(
+        inset: 0,
+        endExtra: bleedEnd ? endExtra : 0,
+        child: child,
+      ),
     );
   }
 }
 
 class _CcContentInsetScope extends InheritedWidget {
-  const _CcContentInsetScope({required this.inset, required super.child});
+  const _CcContentInsetScope({
+    required this.inset,
+    required this.endExtra,
+    required super.child,
+  });
 
   final double inset;
+  final double endExtra;
 
   @override
   bool updateShouldNotify(_CcContentInsetScope oldWidget) =>
-      inset != oldWidget.inset;
+      inset != oldWidget.inset || endExtra != oldWidget.endExtra;
 }
