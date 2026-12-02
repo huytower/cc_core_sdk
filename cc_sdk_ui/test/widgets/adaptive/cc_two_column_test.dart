@@ -1,3 +1,5 @@
+import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
+
 import 'package:cc_sdk_ui/src/widgets/adaptive/cc_two_column.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +37,27 @@ void main() {
     expect(right.left, closeTo(left.right + 20, 0.01));
     expect(right.right, 1400);
     expect(left.top, right.top);
+  });
+
+  testWidgets('a vertical fold: even split, the crease in the gap', (
+    tester,
+  ) async {
+    // A book-style foldable opened and held sideways, crease down the middle.
+    tester.view.displayFeatures = [
+      const DisplayFeature(
+        bounds: Rect.fromLTWH(436, 0, 30, 673),
+        type: DisplayFeatureType.hinge,
+        state: DisplayFeatureState.postureHalfOpened,
+      ),
+    ];
+    await _pump(tester, const Size(902, 673));
+
+    final left = tester.getRect(find.byKey(_left));
+    final right = tester.getRect(find.byKey(_right));
+    expect(left.width, closeTo(right.width, 0.01));
+    expect(right.left - left.right, 30);
+    expect(left.right, lessThanOrEqualTo(436));
+    expect(right.left, greaterThanOrEqualTo(466));
   });
 
   testWidgets('narrower than the cap: uses the whole width', (tester) async {

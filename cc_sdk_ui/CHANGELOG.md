@@ -4,6 +4,9 @@
 
 ### Added
 
+- `CcTwoColumn` splits evenly along a vertical fold or hinge
+  (`MediaQuery.displayFeatures`) and puts the crease in the gap;
+  `CcTwoColumn.verticalFoldOf`.
 - `CcSideSafeArea`: keeps a foreground clear of side insets (a flip phone's
   cover cutout, a landscape notch). `CcGradientAppBar` now does it too.
 - `CcReferenceWindow.padding` (system insets) and

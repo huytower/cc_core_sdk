@@ -11,6 +11,10 @@ import '../extensions/common/cc_logger_extension.dart';
 /// `CcWindowSizeClass` (`cc_sdk_ui`); device information (OS, app version)
 /// lives in [CcDeviceInfoService].
 ///
+/// The app's own settings must allow every orientation (on iOS, landscape in
+/// the iPhone list of Info.plist too), or a foldable's inner screen can never
+/// rotate: this policy narrows them at run time.
+///
 /// ```dart
 /// CcOrientationPolicy.apply(MediaQuery.sizeOf(context));
 /// ```

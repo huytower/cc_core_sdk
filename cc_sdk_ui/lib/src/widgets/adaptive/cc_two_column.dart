@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' show DisplayFeatureType;
+
 import 'package:flutter/widgets.dart';
 
 import '../../core/config/tokens/cc_padding_params.dart';
@@ -12,6 +15,10 @@ import 'cc_max_width.dart';
 /// ([rightFlex] = 2) the secondary content or actions. Both stack their
 /// children top-aligned. The whole block is capped at [maxWidth] and centred,
 /// so the page background and header stay full-bleed.
+///
+/// On a foldable that reports a vertical fold or hinge (the inner screen of a
+/// book-style phone), the columns split evenly and the gap covers the crease,
+/// so no text or control sits on it.
 ///
 /// Branch with [shouldUse]; below that threshold (phones — portrait only —
 /// and portrait tablets) keep the page's single column. It is meant to sit
@@ -60,10 +67,27 @@ class CcTwoColumn extends StatelessWidget {
       shouldUse(context) &&
       MediaQuery.sizeOf(context).shortestSide < smallTabletMaxShortestSide;
 
+  /// The vertical fold or hinge across the window, if the platform reports
+  /// one (`MediaQuery.displayFeatures`).
+  static Rect? verticalFoldOf(BuildContext context) {
+    for (final feature in MediaQuery.displayFeaturesOf(context)) {
+      final bounds = feature.bounds;
+      final hasCrease =
+          feature.type == DisplayFeatureType.fold ||
+          feature.type == DisplayFeatureType.hinge;
+      if (hasCrease && bounds.height >= bounds.width) return bounds;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final columnGap = gap ?? context.respPadding(CcPaddingParams.SPACE_MD);
-    final even = hasSmallTablet(context);
+    final fold = verticalFoldOf(context);
+    final columnGap = math.max(
+      gap ?? context.respPadding(CcPaddingParams.SPACE_MD),
+      fold?.width ?? 0,
+    );
+    final even = hasSmallTablet(context) || fold != null;
     return CcMaxWidth(
       maxWidth: maxWidth,
       child: Row(
