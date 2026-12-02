@@ -4,6 +4,10 @@
 
 ### Added
 
+- `CcSideSafeArea`: keeps a foreground clear of side insets (a flip phone's
+  cover cutout, a landscape notch). `CcGradientAppBar` now does it too.
+- `CcReferenceWindow.padding` (system insets) and
+  `CcReferenceWindows.flipCover` / `sideInsets`; `foldInner` has its bars.
 - `CcSheetCard`, the floating washed surface of every sheet, and
   `CcSheetTheme`, its highlight colours set once in the app theme.
   `showMessageBottomSheet` and `CcBodyShowMessage` take an `icon`.

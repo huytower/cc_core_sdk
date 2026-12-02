@@ -26,6 +26,7 @@ abstract final class CcGradientAppBar {
     double toolbarHeight = kToolbarHeight,
   }) {
     final topPadding = MediaQuery.paddingOf(context).top;
+    final sideInsets = CcSideSafeArea.insetsOf(context);
     final horizontalPadding = context.respPadding(CcPaddingParams.PAGE_XS);
     final actualToolbarHeight = context.respDim(toolbarHeight);
 
@@ -73,10 +74,11 @@ abstract final class CcGradientAppBar {
                 ),
               ),
               Padding(
+                // Clear of side cutouts too (a flip phone's cover screen).
                 padding: EdgeInsets.only(
                   top: topPadding,
-                  left: horizontalPadding,
-                  right: horizontalPadding,
+                  left: horizontalPadding + sideInsets.left,
+                  right: horizontalPadding + sideInsets.right,
                 ),
                 child: SizedBox(
                   height:

@@ -46,6 +46,31 @@ void main() {
     }
   });
 
+  test('a flip cover keeps a side inset, and turns it with the window', () {
+    const cover = CcReferenceWindows.flipCover;
+    expect(cover.padding.right, greaterThan(0));
+    expect(CcReferenceWindows.portrait, contains(cover));
+    expect(cover.landscape.padding.bottom, cover.padding.right);
+  });
+
+  testWidgets('CcSideSafeArea keeps clear of the side insets only', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 560);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 30, right: 56);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+        child: CcSideSafeArea(child: SizedBox.expand(key: Key('child'))),
+      ),
+    );
+
+    final rect = tester.getRect(find.byKey(const Key('child')));
+    expect(rect, const Rect.fromLTRB(0, 0, 334, 560));
+  });
+
   test('landscape swaps width and height', () {
     final rotated = CcReferenceWindows.iPadMini.landscape;
     expect(rotated.size, const Size(1133, 744));

@@ -37,6 +37,7 @@ export 'package:cc_sdk_ui/src/widgets/adaptive/cc_content_inset.dart';
 export 'package:cc_sdk_ui/src/widgets/adaptive/cc_form_two_column.dart';
 export 'package:cc_sdk_ui/src/widgets/adaptive/cc_max_width.dart';
 export 'package:cc_sdk_ui/src/widgets/adaptive/cc_multi_column.dart';
+export 'package:cc_sdk_ui/src/widgets/adaptive/cc_side_safe_area.dart';
 export 'package:cc_sdk_ui/src/widgets/adaptive/cc_two_column.dart';
 export 'package:cc_sdk_ui/src/widgets/adaptive/cc_two_column_pair.dart';
 export 'package:cc_sdk_ui/src/widgets/anim/cc_fade_page_wrapper.dart';

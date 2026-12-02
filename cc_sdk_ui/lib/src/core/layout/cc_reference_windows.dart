@@ -12,12 +12,24 @@ import 'cc_reference_window.dart';
 ///   sits above the 720 dp "small tablet" bound of `CcTwoColumn`.
 /// - 10–11" tablets held upright (800–834 dp) are a *medium* window; only a
 ///   12.9–13" iPad is *expanded* in portrait.
+/// - [flipCover] is a flip phone's outer screen (the iPhone Duo kind): short,
+///   with the camera cutout and the status column down its right side. Its
+///   [CcReferenceWindow.padding] makes a test catch text running under them.
 abstract final class CcReferenceWindows {
   static const smallPhone = CcReferenceWindow('small phone', Size(320, 640));
   static const phone = CcReferenceWindow('phone', Size(390, 844));
   static const largePhone = CcReferenceWindow('large phone', Size(430, 932));
   static const foldCover = CcReferenceWindow('fold cover', Size(344, 882));
-  static const foldInner = CcReferenceWindow('fold inner', Size(673, 841));
+  static const foldInner = CcReferenceWindow(
+    'fold inner',
+    Size(673, 841),
+    padding: EdgeInsets.only(top: 24, bottom: 20),
+  );
+  static const flipCover = CcReferenceWindow(
+    'flip cover, side cutout',
+    Size(390, 560),
+    padding: EdgeInsets.only(right: 56, bottom: 12),
+  );
   static const tablet7 = CcReferenceWindow('7in tablet', Size(600, 960));
   static const tablet10 = CcReferenceWindow('10in tablet', Size(800, 1280));
   static const iPadMini = CcReferenceWindow('iPad mini', Size(744, 1133));
@@ -38,6 +50,7 @@ abstract final class CcReferenceWindows {
     largePhone,
     foldCover,
     foldInner,
+    flipCover,
     tablet7,
     tablet10,
     iPadMini,
@@ -57,6 +70,10 @@ abstract final class CcReferenceWindows {
     foldInner.landscape,
     phone.landscape,
   ];
+
+  /// Windows with a side inset (cutout, status column), for layouts that draw
+  /// behind the system bars.
+  static final sideInsets = [flipCover, foldInner.landscape, phone.landscape];
 
   /// Everything, including a desktop / web window.
   static final all = [...portrait, ...landscape, webDesktop];
