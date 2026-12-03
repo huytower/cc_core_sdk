@@ -143,7 +143,6 @@ class CcHeroBannerCard extends StatelessWidget {
       child: bannerIconAsset != null
           ? Image.asset(
               bannerIconAsset!,
-              color: scheme.onPrimary,
               width: context.respIconSize(baseSize: 16),
               height: context.respIconSize(baseSize: 16),
             )
