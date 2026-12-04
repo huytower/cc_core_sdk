@@ -74,7 +74,7 @@ class CcKeypadPanel<T> extends StatelessWidget {
             ),
           ),
         ),
-        child: _buildContent(context),
+        child: _buildContent(context, hasTablet: false),
       );
     }
 
@@ -98,7 +98,10 @@ class CcKeypadPanel<T> extends StatelessWidget {
               ),
             ],
           ),
-          child: ClipRRect(borderRadius: radius, child: _buildContent(context)),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: _buildContent(context, hasTablet: true),
+          ),
         ),
       ),
     );
@@ -114,24 +117,26 @@ class CcKeypadPanel<T> extends StatelessWidget {
     });
   }
 
-  Widget _buildContent(BuildContext context) {
-    return CcContentPadding(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CcSymmetricPadding(
-            vertical: CcPaddingParams.SPACE_XS,
-            child: _buildActionRow(context),
-          ),
-          CcNumericKeypad(
-            onKeyPress: onKeyPress,
-            onDelete: onDelete,
-            activeColor: activeColor,
-            extraKey: extraKey,
-          ),
-        ],
-      ),
+  Widget _buildContent(BuildContext context, {required bool hasTablet}) {
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CcSymmetricPadding(
+          vertical: CcPaddingParams.SPACE_XS,
+          child: _buildActionRow(context),
+        ),
+        CcNumericKeypad(
+          onKeyPress: onKeyPress,
+          onDelete: onDelete,
+          activeColor: activeColor,
+          extraKey: extraKey,
+        ),
+      ],
     );
+    // On phones (e.g. a flip cover) CcContentPadding clears the side cutout;
+    // on tablets the panel is already centred at tabletMaxWidth, so applying
+    // window-level CcContentInset inside it would squeeze it to a sliver.
+    return hasTablet ? content : CcContentPadding(child: content);
   }
 
   Widget _buildActionRow(BuildContext context) {

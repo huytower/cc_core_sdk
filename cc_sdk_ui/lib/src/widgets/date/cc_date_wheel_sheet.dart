@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 
 import '../../../export_cc_sdk_ui.dart';
@@ -30,6 +28,8 @@ class CcDateWheelSheet extends StatefulWidget {
     this.titleBuilder,
     this.confirmLabel,
     this.outOfRangeMessage,
+    this.futureDateMessage,
+    this.invalidDateMessage,
   });
 
   final DateTime initialDate;
@@ -45,6 +45,8 @@ class CcDateWheelSheet extends StatefulWidget {
   /// See [CcWheelSheetFrame.confirmLabel].
   final String? confirmLabel;
   final String? outOfRangeMessage;
+  final String? futureDateMessage;
+  final String? invalidDateMessage;
 
   static Future<DateTime?> show(
     BuildContext context, {
@@ -55,6 +57,8 @@ class CcDateWheelSheet extends StatefulWidget {
     String Function(DateTime date)? titleBuilder,
     String? confirmLabel,
     String? outOfRangeMessage,
+    String? futureDateMessage,
+    String? invalidDateMessage,
   }) {
     return CcAdaptiveBottomSheet.show<DateTime>(
       context: context,
@@ -66,6 +70,8 @@ class CcDateWheelSheet extends StatefulWidget {
         titleBuilder: titleBuilder,
         confirmLabel: confirmLabel,
         outOfRangeMessage: outOfRangeMessage,
+        futureDateMessage: futureDateMessage,
+        invalidDateMessage: invalidDateMessage,
       ),
     );
   }
@@ -78,8 +84,16 @@ class _CcDateWheelSheetState extends State<CcDateWheelSheet> {
   // Whole days: the time of the limits does not narrow the choice.
   late final DateTime _first = DateUtils.dateOnly(widget.firstDate);
   late final DateTime _last = DateUtils.dateOnly(widget.lastDate);
-  late DateTime _date = _within(DateUtils.dateOnly(widget.initialDate));
-  bool _hasMovedToLimit = false;
+  late final DateTime _initial = _within(DateUtils.dateOnly(widget.initialDate));
+
+  late int _year = _initial.year;
+  late int _month = _initial.month;
+  late int _day = _initial.day;
+
+  /// Indices of wheels currently in motion (0 = month, 1 = day, 2 = year).
+  final Set<int> _scrollingWheels = <int>{};
+
+  bool get _hasMultipleYears => _last.year > _first.year;
 
   DateTime _within(DateTime date) {
     if (date.isBefore(_first)) return _first;
@@ -87,63 +101,88 @@ class _CcDateWheelSheetState extends State<CcDateWheelSheet> {
     return date;
   }
 
+  bool get _isValidCalendarDate =>
+      _day >= 1 && _day <= DateUtils.getDaysInMonth(_year, _month);
+
+  DateTime? get _selectedDate =>
+      _isValidCalendarDate ? DateTime(_year, _month, _day) : null;
+
+  bool get _isInRange {
+    final date = _selectedDate;
+    if (date == null) return false;
+    return !date.isBefore(_first) && !date.isAfter(_last);
+  }
+
+  bool get _canConfirm =>
+      _scrollingWheels.isEmpty && _isValidCalendarDate && _isInRange;
+
   void _select({int? year, int? month, int? day}) {
-    final y = year ?? _date.year;
-    final m = month ?? _date.month;
-    // 31 becomes 30, 29 or 28 in a shorter month.
-    final d = min(day ?? _date.day, DateUtils.getDaysInMonth(y, m));
-    final wanted = DateTime(y, m, d);
     setState(() {
-      _date = _within(wanted);
-      _hasMovedToLimit = _date != wanted;
+      if (year != null) _year = year;
+      if (month != null) _month = month;
+      if (day != null) _day = day;
     });
   }
 
-  bool _hasMonthInRange(int month) {
-    final start = DateTime(_date.year, month);
-    final end = DateTime(_date.year, month + 1, 0);
-    return !start.isAfter(_last) && !end.isBefore(_first);
+  void _onWheelScrolling(int wheelIndex, bool isScrolling) {
+    final changed = isScrolling
+        ? _scrollingWheels.add(wheelIndex)
+        : _scrollingWheels.remove(wheelIndex);
+    if (changed) setState(() {});
   }
 
-  bool _hasDayInRange(int day) {
-    final date = DateTime(_date.year, _date.month, day);
-    return !date.isAfter(_last) && !date.isBefore(_first);
+  String? _statusMessage(DateTime? date) {
+    if (date == null) return widget.invalidDateMessage;
+    if (date.isBefore(_first)) return widget.outOfRangeMessage;
+    if (date.isAfter(_last)) {
+      return widget.futureDateMessage ?? widget.outOfRangeMessage;
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final title =
-        widget.titleBuilder?.call(_date) ??
-        MaterialLocalizations.of(context).formatShortDate(_date);
+    final date = _selectedDate;
+    final title = date != null
+        ? (widget.titleBuilder?.call(date) ??
+              MaterialLocalizations.of(context).formatShortDate(date))
+        : '$_day ${widget.monthLabelBuilder(_month)}, $_year';
     return CcWheelSheetFrame(
       title: title,
       confirmLabel: widget.confirmLabel,
-      message: _hasMovedToLimit ? widget.outOfRangeMessage : null,
-      onConfirm: () => Navigator.of(context).pop(_date),
+      hasConfirmEnabled: _canConfirm,
+      message: _statusMessage(date),
+      onConfirm: () {
+        if (_canConfirm && date != null) {
+          Navigator.of(context).pop(date);
+        }
+      },
       wheels: [
         CcHorizontalWheel(
           selectedColor: CcSheetTheme.of(context).highlightText,
           itemCount: DateTime.monthsPerYear,
           labelBuilder: (index) => widget.monthLabelBuilder(index + 1),
-          selectedIndex: _date.month - 1,
+          selectedIndex: _month - 1,
           onSelected: (index) => _select(month: index + 1),
-          hasEnabledAt: (index) => _hasMonthInRange(index + 1),
+          onScrollingChanged: (scrolling) => _onWheelScrolling(0, scrolling),
         ),
         CcHorizontalWheel(
           selectedColor: CcSheetTheme.of(context).highlightText,
-          itemCount: DateUtils.getDaysInMonth(_date.year, _date.month),
+          itemCount: 31,
           labelBuilder: (index) => '${index + 1}',
-          selectedIndex: _date.day - 1,
+          selectedIndex: _day - 1,
           onSelected: (index) => _select(day: index + 1),
-          hasEnabledAt: (index) => _hasDayInRange(index + 1),
+          onScrollingChanged: (scrolling) => _onWheelScrolling(1, scrolling),
         ),
-        CcHorizontalWheel(
-          selectedColor: CcSheetTheme.of(context).highlightText,
-          itemCount: _last.year - _first.year + 1,
-          labelBuilder: (index) => '${_first.year + index}',
-          selectedIndex: _date.year - _first.year,
-          onSelected: (index) => _select(year: _first.year + index),
-        ),
+        if (_hasMultipleYears)
+          CcHorizontalWheel(
+            selectedColor: CcSheetTheme.of(context).highlightText,
+            itemCount: _last.year - _first.year + 1,
+            labelBuilder: (index) => '${_first.year + index}',
+            selectedIndex: _year - _first.year,
+            onSelected: (index) => _select(year: _first.year + index),
+            onScrollingChanged: (scrolling) => _onWheelScrolling(2, scrolling),
+          ),
       ],
     );
   }

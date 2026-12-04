@@ -158,40 +158,86 @@ void main() {
       expect(find.text('2026-1-31', findRichText: true), findsOneWidget);
     });
 
-    testWidgets('a shorter month brings the day back', (tester) async {
-      final result = await openDate(tester, DateTime(2026, 1, 31));
+    testWidgets(
+      'invalid calendar date (e.g. Feb 31) keeps day and disables confirm',
+      (tester) async {
+        final result = await openDate(tester, DateTime(2026, 1, 31));
 
-      await tester.tap(_choice(0, 'M2'));
-      await tester.pumpAndSettle();
-      expect(_offCentre(tester, 1, '28'), closeTo(0, 0.5));
-      expect(find.text('out of range'), findsNothing);
-      await _confirm(tester);
+        await tester.tap(_choice(0, 'M2'));
+        await tester.pumpAndSettle();
+        expect(_offCentre(tester, 1, '31'), closeTo(0, 0.5));
+        expect(
+          tester.widget<CcSubmitButton>(find.byType(CcSubmitButton)).hasEnabled,
+          isFalse,
+        );
+        await _confirm(tester);
+        expect(result.hasClosed, isFalse);
 
-      expect(result.value, DateTime(2026, 2, 28));
-    });
+        // Switching back to Jan (31 days, in range) re-enables confirm.
+        await tester.tap(_choice(0, 'M1'));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<CcSubmitButton>(find.byType(CcSubmitButton)).hasEnabled,
+          isTrue,
+        );
+        await _confirm(tester);
+        expect(result.value, DateTime(2026, 1, 31));
+      },
+    );
 
-    testWidgets('past a limit it moves to the limit and says so', (
+    testWidgets('rolling past a limit disables confirm and shows message', (
       tester,
     ) async {
       final result = await openDate(tester, DateTime(2025, 12, 20));
 
-      // December 2026 is after the last date.
+      // December 2026 is after the last date (2026-03-31).
       await tester.tap(_choice(2, '2026'));
       await tester.pumpAndSettle();
       expect(find.text('out of range'), findsOneWidget);
+      expect(
+        tester.widget<CcSubmitButton>(find.byType(CcSubmitButton)).hasEnabled,
+        isFalse,
+      );
       await _confirm(tester);
-
-      expect(result.value, DateTime(2026, 3, 31));
+      expect(result.hasClosed, isFalse);
     });
 
-    testWidgets('a month outside the range cannot be tapped', (tester) async {
-      final result = await openDate(tester, DateTime(2026, 3, 10));
+    testWidgets('hides the year wheel when range stays within a single year', (
+      tester,
+    ) async {
+      await _open<DateTime>(
+        tester,
+        (context) => CcDateWheelSheet.show(
+          context,
+          initialDate: DateTime(2026, 11, 15),
+          firstDate: DateTime(2026, 8, 15),
+          lastDate: DateTime(2026, 11, 15),
+          monthLabelBuilder: (month) => 'M$month',
+        ),
+      );
 
-      await tester.tap(_choice(0, 'M4'));
+      expect(find.byType(CcHorizontalWheel), findsNWidgets(2));
+    });
+
+    testWidgets('disables confirm while a wheel is still scrolling', (
+      tester,
+    ) async {
+      await openDate(tester, DateTime(2026, 1, 15));
+
+      final gesture = await tester.startGesture(tester.getCenter(_wheel(1)));
+      await gesture.moveBy(const Offset(-40, 0));
+      await tester.pump();
+      expect(
+        tester.widget<CcSubmitButton>(find.byType(CcSubmitButton)).hasEnabled,
+        isFalse,
+      );
+
+      await gesture.up();
       await tester.pumpAndSettle();
-      await _confirm(tester);
-
-      expect(result.value, DateTime(2026, 3, 10));
+      expect(
+        tester.widget<CcSubmitButton>(find.byType(CcSubmitButton)).hasEnabled,
+        isTrue,
+      );
     });
   });
 }

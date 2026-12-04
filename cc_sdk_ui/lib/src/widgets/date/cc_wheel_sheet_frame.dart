@@ -19,6 +19,7 @@ class CcWheelSheetFrame extends StatelessWidget {
     required this.title,
     required this.wheels,
     required this.onConfirm,
+    this.hasConfirmEnabled = true,
     this.confirmLabel,
     this.message,
     this.spotlight,
@@ -27,6 +28,7 @@ class CcWheelSheetFrame extends StatelessWidget {
   final String title;
   final List<Widget> wheels;
   final VoidCallback onConfirm;
+  final bool hasConfirmEnabled;
 
   /// Defaults to the OK label of [MaterialLocalizations].
   final String? confirmLabel;
@@ -80,7 +82,7 @@ class CcWheelSheetFrame extends StatelessWidget {
         CcSubmitButton(
           text: confirmLabel ?? MaterialLocalizations.of(context).okButtonLabel,
           hasSubmitting: false,
-          hasEnabled: true,
+          hasEnabled: hasConfirmEnabled,
           onTap: onConfirm,
           activeColor: scheme.primary,
           // The floating sheet is narrow already: the button fills it.

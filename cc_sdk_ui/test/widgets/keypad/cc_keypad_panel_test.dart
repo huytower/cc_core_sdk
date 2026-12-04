@@ -123,6 +123,27 @@ void main() {
       await _pump(tester, panel(onCopy: () {}));
       expect(find.byTooltip('Copy'), findsOneWidget);
     });
+
+    testWidgets('tablet: keypad uses full tabletMaxWidth without overflow', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        CcKeypadPanel<int>(
+          onKeyPress: (_) {},
+          onDelete: () {},
+          onClear: () {},
+          onDone: () {},
+          activeColor: Colors.green,
+          labels: _labels,
+        ),
+        size: const Size(1200, 800),
+      );
+
+      final keypadRect = tester.getRect(find.byType(CcNumericKeypad));
+      expect(keypadRect.width, CcNumericKeypad.tabletMaxWidth);
+      expect(keypadRect.center.dx, 600);
+    });
   });
 
   group('CcQuickValueChips', () {

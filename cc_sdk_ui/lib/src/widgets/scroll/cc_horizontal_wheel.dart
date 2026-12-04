@@ -33,6 +33,7 @@ class CcHorizontalWheel extends StatefulWidget {
     required this.labelBuilder,
     required this.selectedIndex,
     required this.onSelected,
+    this.onScrollingChanged,
     this.hasEnabledAt,
     this.selectedColor,
   });
@@ -41,6 +42,9 @@ class CcHorizontalWheel extends StatefulWidget {
   final String Function(int index) labelBuilder;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+
+  /// Called when the wheel starts (`true`) or stops (`false`) scrolling.
+  final ValueChanged<bool>? onScrollingChanged;
 
   /// False for a choice shown faded that cannot be tapped; all when null.
   final bool Function(int index)? hasEnabledAt;
@@ -63,16 +67,25 @@ class _CcHorizontalWheelState extends State<CcHorizontalWheel> {
   /// A scroll the user started, from the drag until it settles.
   bool _hasUserScroll = false;
 
+  /// Whether the wheel is currently in motion (drag, fling, or programmatic).
+  bool _isScrolling = false;
+
   /// Shrinks all labels together; 1 when the longest fits.
   double _labelScale = 1;
+  double _scaledWidth = -1;
+  int _scaledCount = -1;
+  TextScaler? _scaledTextScaler;
 
   @override
   void didUpdateWidget(CcHorizontalWheel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // After layout: a shorter list has clamped the offset by then.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !_hasUserScroll) _moveTo(widget.selectedIndex);
-    });
+    if (oldWidget.selectedIndex != widget.selectedIndex ||
+        oldWidget.itemCount != widget.itemCount) {
+      // After layout: a shorter list has clamped the offset by then.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_hasUserScroll) _moveTo(widget.selectedIndex);
+      });
+    }
   }
 
   @override
@@ -110,10 +123,18 @@ class _CcHorizontalWheelState extends State<CcHorizontalWheel> {
     );
   }
 
+  void _setScrolling(bool value) {
+    if (_isScrolling == value) return;
+    _isScrolling = value;
+    widget.onScrollingChanged?.call(value);
+  }
+
   bool _onScroll(ScrollNotification notification) {
-    if (notification is ScrollStartNotification &&
-        notification.dragDetails != null) {
-      _hasUserScroll = true;
+    if (notification is ScrollStartNotification) {
+      if (notification.dragDetails != null) {
+        _hasUserScroll = true;
+      }
+      _setScrolling(true);
     }
     final centred = (notification.metrics.pixels / _itemWidth).round().clamp(
       0,
@@ -123,9 +144,12 @@ class _CcHorizontalWheelState extends State<CcHorizontalWheel> {
       if (_hasUserScroll) HapticFeedback.selectionClick();
       setState(() => _centred = centred);
     }
-    if (notification is ScrollEndNotification && _hasUserScroll) {
-      _hasUserScroll = false;
-      widget.onSelected(centred);
+    if (notification is ScrollEndNotification) {
+      _setScrolling(false);
+      if (_hasUserScroll) {
+        _hasUserScroll = false;
+        widget.onSelected(centred);
+      }
     }
     return false;
   }
@@ -144,7 +168,15 @@ class _CcHorizontalWheelState extends State<CcHorizontalWheel> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           _fit(constraints.maxWidth / CcHorizontalWheel.visibleCount);
-          _labelScale = _scaleToFit(context, _itemWidth - _gap(context) * 2);
+          final textScaler = MediaQuery.textScalerOf(context);
+          if (_scaledWidth != _itemWidth ||
+              _scaledCount != widget.itemCount ||
+              _scaledTextScaler != textScaler) {
+            _scaledWidth = _itemWidth;
+            _scaledCount = widget.itemCount;
+            _scaledTextScaler = textScaler;
+            _labelScale = _scaleToFit(context, _itemWidth - _gap(context) * 2);
+          }
           return ShaderMask(
             blendMode: BlendMode.dstIn,
             shaderCallback: (bounds) => LinearGradient(
