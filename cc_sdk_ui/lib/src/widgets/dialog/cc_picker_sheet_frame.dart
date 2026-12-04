@@ -67,10 +67,10 @@ class CcPickerSheetFrame extends StatelessWidget {
   /// The [body] scrolls by itself (a list or `SingleChildScrollView`). The
   /// sheet is then capped at [maxHeightFactor] of the window and the body
   /// takes the room left between the header and the actions, which stay in
-  /// view. Otherwise the whole sheet scrolls in landscape only.
+  /// view. Otherwise the body is scrolled by the sheet when it does not fit.
   final bool hasScrollableBody;
 
-  /// Share of the window height a [hasScrollableBody] sheet may take.
+  /// Share of the window height a sheet may take.
   static const double maxHeightFactor = 0.9;
 
   @override
@@ -84,16 +84,19 @@ class CcPickerSheetFrame extends StatelessWidget {
           // A list keeps its room: the header stays small.
           compact: hasScrollableBody ? true : null,
         );
-    if (!hasScrollableBody) {
-      return SingleChildScrollView(
-        child: _buildCard(context, headerWidget, body),
-      );
-    }
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * maxHeightFactor,
       ),
-      child: _buildCard(context, headerWidget, Flexible(child: body)),
+      // A body that does not scroll by itself scrolls here, between the header
+      // and the actions, so the card keeps its bottom edge in view.
+      child: _buildCard(
+        context,
+        headerWidget,
+        Flexible(
+          child: hasScrollableBody ? body : SingleChildScrollView(child: body),
+        ),
+      ),
     );
   }
 

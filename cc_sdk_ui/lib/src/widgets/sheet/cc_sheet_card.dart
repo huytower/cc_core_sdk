@@ -43,18 +43,26 @@ class CcSheetCard extends StatelessWidget {
     final scheme = context.ccColorScheme;
     final margin = context.respDim(_margin);
     final inset = MediaQuery.paddingOf(context).bottom;
+    final radius = Radius.circular(context.respDim(CcCircularParams.RADIUS_XL));
+    final flushInset = CcSheetFlushBottom.insetOf(context);
+    final hasFlush = flushInset != null;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         margin,
         margin,
         margin,
-        hasBottomInset ? math.max(margin, inset) : margin,
+        hasFlush
+            ? 0
+            : hasBottomInset
+            ? math.max(margin, inset)
+            : margin,
       ),
       child: Material(
         color: scheme.surface,
-        borderRadius: BorderRadius.circular(
-          context.respDim(CcCircularParams.RADIUS_XL),
-        ),
+        // Resting on the screen's bottom edge: square there, no gap below.
+        borderRadius: hasFlush
+            ? BorderRadius.vertical(top: radius)
+            : BorderRadius.all(radius),
         clipBehavior: Clip.antiAlias,
         child: Stack(
           fit: StackFit.passthrough,
@@ -64,7 +72,12 @@ class CcSheetCard extends StatelessWidget {
             MediaQuery.removePadding(
               context: context,
               removeBottom: true,
-              child: child,
+              child: hasFlush && hasBottomInset
+                  ? Padding(
+                      padding: EdgeInsets.only(bottom: inset),
+                      child: child,
+                    )
+                  : child,
             ),
           ],
         ),
