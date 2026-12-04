@@ -43,18 +43,26 @@ class CcSheetCard extends StatelessWidget {
     final scheme = context.ccColorScheme;
     final margin = context.respDim(_margin);
     final inset = MediaQuery.paddingOf(context).bottom;
+    final radius = Radius.circular(context.respDim(CcCircularParams.RADIUS_XL));
+    final flushInset = CcSheetFlushBottom.insetOf(context);
+    final hasFlush = flushInset != null;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         margin,
         margin,
         margin,
-        hasBottomInset ? math.max(margin, inset) : margin,
+        hasFlush
+            ? 0
+            : hasBottomInset
+            ? math.max(margin, inset)
+            : margin,
       ),
       child: Material(
         color: scheme.surface,
-        borderRadius: BorderRadius.circular(
-          context.respDim(CcCircularParams.RADIUS_XL),
-        ),
+        // Resting on the screen's bottom edge: square there, no gap below.
+        borderRadius: hasFlush
+            ? BorderRadius.vertical(top: radius)
+            : BorderRadius.all(radius),
         clipBehavior: Clip.antiAlias,
         child: Stack(
           fit: StackFit.passthrough,
@@ -64,7 +72,12 @@ class CcSheetCard extends StatelessWidget {
             MediaQuery.removePadding(
               context: context,
               removeBottom: true,
-              child: child,
+              child: hasFlush && hasBottomInset
+                  ? Padding(
+                      padding: EdgeInsets.only(bottom: inset),
+                      child: child,
+                    )
+                  : child,
             ),
           ],
         ),
@@ -112,4 +125,26 @@ class CcSheetCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Tells the [CcSheetCard]s below that their sheet rests on the bottom edge of
+/// the screen (a sheet boxed on a flip phone cover or a foldable), so they drop
+/// the gap and the round corners there. [bottomInset] is the system bar's
+/// height, which the card keeps clear of inside itself instead.
+class CcSheetFlushBottom extends InheritedWidget {
+  const CcSheetFlushBottom({
+    super.key,
+    required this.bottomInset,
+    required super.child,
+  });
+
+  final double bottomInset;
+
+  /// The [bottomInset] of the enclosing sheet; null outside one.
+  static double? insetOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<CcSheetFlushBottom>()?.bottomInset;
+
+  @override
+  bool updateShouldNotify(CcSheetFlushBottom oldWidget) =>
+      bottomInset != oldWidget.bottomInset;
 }
