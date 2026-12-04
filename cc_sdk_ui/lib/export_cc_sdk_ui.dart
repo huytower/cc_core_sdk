@@ -187,6 +187,7 @@ export 'package:cc_sdk_ui/src/widgets/settings/cc_settings_group.dart';
 export 'package:cc_sdk_ui/src/widgets/settings/cc_settings_tile.dart';
 export 'package:cc_sdk_ui/src/widgets/sheet/cc_dot_fade_painter.dart';
 export 'package:cc_sdk_ui/src/widgets/sheet/cc_sheet_card.dart';
+export 'package:cc_sdk_ui/src/widgets/sheet/cc_sheet_flush_bottom.dart';
 export 'package:cc_sdk_ui/src/widgets/sheet/cc_sheet_spotlight.dart';
 export 'package:cc_sdk_ui/src/widgets/sheet/cc_sheet_theme.dart';
 export 'package:cc_sdk_ui/src/widgets/sheet/cc_spotlight_sheet_frame.dart';

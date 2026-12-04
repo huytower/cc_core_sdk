@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/layout/cc_window_size_class.dart';
-import '../sheet/cc_sheet_card.dart';
+import '../sheet/cc_sheet_flush_bottom.dart';
 import 'cc_picker_sheet_frame.dart';
 
 /// A modal bottom sheet that stays a sensible size on tablets.
