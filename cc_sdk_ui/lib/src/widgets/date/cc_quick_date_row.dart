@@ -115,7 +115,9 @@ class CcQuickDateRow extends StatelessWidget {
               : Colors.transparent,
           borderRadius: context.brLg,
           border: Border.all(
-            color: hasSelected ? activeColor : scheme.outlineVariant,
+            color: hasSelected
+                ? activeColor
+                : scheme.outlineVariant.withAlpha(30),
             width: hasSelected ? 1.5 : 1,
           ),
         ),
