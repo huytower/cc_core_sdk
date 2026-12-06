@@ -64,16 +64,16 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      Directionality(
+      const Directionality(
         textDirection: TextDirection.ltr,
         child: MediaQuery(
-          data: const MediaQueryData(
+          data: MediaQueryData(
             size: Size(400, 800),
             padding: EdgeInsets.only(right: 100),
           ),
           child: CcSideSafeArea(
             bleedCoverEnd: true,
-            child: const CcContentPadding(
+            child: CcContentPadding(
               bleedEnd: true,
               child: Column(
                 children: [
