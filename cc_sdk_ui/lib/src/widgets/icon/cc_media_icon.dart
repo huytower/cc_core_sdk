@@ -115,4 +115,3 @@ class CcMediaIcon extends StatelessWidget {
     );
   }
 }
-

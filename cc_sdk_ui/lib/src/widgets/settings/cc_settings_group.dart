@@ -46,8 +46,6 @@ class CcSettingsGroup extends StatelessWidget {
   /// Makes the header tappable and shows its chevron.
   final VoidCallback? onToggle;
 
-  static const Duration _duration = Duration(milliseconds: 220);
-
   @override
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
@@ -55,9 +53,7 @@ class CcSettingsGroup extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: scheme.surface,
-        borderRadius: BorderRadius.circular(
-          context.respDim(CcCircularParams.CARD),
-        ),
+        borderRadius: context.brMd,
         border: Border.all(color: lineColor),
       ),
       clipBehavior: Clip.antiAlias,
@@ -68,8 +64,8 @@ class CcSettingsGroup extends StatelessWidget {
           if (title != null) _buildHeader(context, title!),
           // Rows grow out of the header and fold back into it.
           AnimatedSize(
-            duration: _duration,
-            curve: Curves.easeOutCubic,
+            duration: CcMotionTheme.of(context).medium,
+            curve: CcMotionTheme.of(context).curve,
             alignment: Alignment.topCenter,
             child: collapsed
                 ? const SizedBox(width: double.infinity)
@@ -106,7 +102,7 @@ class CcSettingsGroup extends StatelessWidget {
           if (onToggle != null)
             AnimatedRotation(
               turns: collapsed ? 0 : 0.5,
-              duration: _duration,
+              duration: CcMotionTheme.of(context).medium,
               child: Icon(
                 Icons.keyboard_arrow_down_rounded,
                 size: context.respIconSize(baseSize: 22),

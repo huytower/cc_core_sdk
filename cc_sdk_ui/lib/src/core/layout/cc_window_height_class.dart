@@ -36,4 +36,3 @@ enum CcWindowHeightClass {
   /// Whether this class is [other] or taller.
   bool hasAtLeast(CcWindowHeightClass other) => index >= other.index;
 }
-

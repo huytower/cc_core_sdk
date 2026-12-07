@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/config/tokens/cc_base_colors.dart';
 import '../../core/extensions/cc_context_extension.dart';
 import '../../core/extensions/common/cc_responsive_extension.dart';
 import '../../widgets/space/cc_space.dart';
@@ -68,7 +67,7 @@ class CcBodyShowMessage extends StatelessWidget {
                 Expanded(
                   child: CcBaseButton.bouncing(
                     onTap: onConfirm,
-                    textColor: CcBaseColors.white100,
+                    textColor: context.ccColorScheme.onPrimary,
                     title: confirmText ?? 'OK',
                     backgroundColor: [
                       context.ccColorScheme.primary,

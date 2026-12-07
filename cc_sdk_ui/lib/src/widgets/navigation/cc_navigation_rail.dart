@@ -71,10 +71,9 @@ class CcNavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasDark = context.hasDarkMode;
-    final active = activeColor ?? CcBaseColors.brand500;
-    final inactive =
-        inactiveColor ??
-        (hasDark ? CcBaseColors.white50 : CcBaseColors.neutral50);
+    final scheme = context.ccColorScheme;
+    final active = activeColor ?? scheme.primary;
+    final inactive = inactiveColor ?? scheme.onSurface.withValues(alpha: 0.5);
     // Icons follow the text scale (max 1.2x) so they stay inside the
     // Material indicator pill instead of growing with respDim (1.5x).
     final iconSize = 24 * CcScale.text(context.screenWidth);
@@ -101,7 +100,7 @@ class CcNavigationRail extends StatelessWidget {
       groupAlignment: -1,
       backgroundColor:
           backgroundColor ??
-          (hasDark ? CcBaseColors.transparent : CcBaseColors.white100),
+          (hasDark ? CcBaseColors.transparent : scheme.surface),
       indicatorColor: active.withAlpha(36),
       selectedIconTheme: IconThemeData(color: active, size: iconSize),
       unselectedIconTheme: IconThemeData(color: inactive, size: iconSize),
@@ -125,7 +124,7 @@ class CcNavigationRail extends StatelessWidget {
                 selected: currentIndex == primaryIndex,
                 extended: extended,
                 activeColor: active,
-                activeIconColor: activeIconColor ?? CcBaseColors.white100,
+                activeIconColor: activeIconColor ?? scheme.onPrimary,
                 inactiveColor: inactive,
                 iconSize: iconSize,
                 labelWidth: labelWidth,

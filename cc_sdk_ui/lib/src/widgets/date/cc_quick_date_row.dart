@@ -104,7 +104,7 @@ class CcQuickDateRow extends StatelessWidget {
       onTap: () => onDateSelected(date),
       borderRadius: context.brLg,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: CcMotionTheme.of(context).short,
         padding: EdgeInsets.symmetric(
           horizontal: context.respPadding(CcPaddingParams.SPACE_MD),
           vertical: context.respPadding(CcPaddingParams.SPACE_XS),

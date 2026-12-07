@@ -118,7 +118,7 @@ class CcCalendarMonthGrid extends StatelessWidget {
       onTap: hasSelectable ? () => onDateTap(date) : null,
       borderRadius: context.brLg,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: CcMotionTheme.of(context).short,
         decoration: BoxDecoration(
           color: hasSelected ? scheme.primary : Colors.transparent,
           borderRadius: context.brLg,

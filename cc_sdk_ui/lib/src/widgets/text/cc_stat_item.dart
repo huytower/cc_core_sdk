@@ -48,4 +48,3 @@ class CcStatItem extends StatelessWidget {
     );
   }
 }
-

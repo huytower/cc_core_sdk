@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../config/tokens/cc_border_params.dart';
+import '../config/theme/cc_surface_theme.dart';
 import '../config/tokens/cc_border_radius.dart';
 import '../layout/cc_scale.dart';
 import '../layout/cc_window_height_class.dart';
@@ -125,19 +125,19 @@ extension CcContextExtension on BuildContext {
   /// A subtle border for cards and containers.
   Border get borderSubtle => Border.all(
     color: ccColorScheme.onSurface.withValues(alpha: 0.08),
-    width: respDim(CcBorderParams.subtleWidth),
+    width: respDim(CcSurfaceTheme.of(this).subtleBorderWidth),
   );
 
   /// A medium-weight border for elevated components.
   Border get borderMedium => Border.all(
     color: ccColorScheme.onSurface.withValues(alpha: 0.12),
-    width: respDim(CcBorderParams.mediumWidth),
+    width: respDim(CcSurfaceTheme.of(this).mediumBorderWidth),
   );
 
   /// A strong border for focused or active states.
   Border get borderStrong => Border.all(
     color: ccColorScheme.primary,
-    width: respDim(CcBorderParams.strongWidth),
+    width: respDim(CcSurfaceTheme.of(this).strongBorderWidth),
   );
 
   /// A subtle border for text field-like containers.

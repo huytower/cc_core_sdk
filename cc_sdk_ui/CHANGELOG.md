@@ -4,6 +4,22 @@
 
 ### Added
 
+- Themable design tokens, so an app can offer several visual styles: four
+  `ThemeExtension`s, each with a `standard` value equal to what the SDK used
+  before (no visual change when the app registers none) and an `of(context)`
+  that falls back to it.
+  - `CcShapeTheme`: corner radii. `CcBorderRadius` / `context.br*` and
+    `CcWidgetHelper.getBorderRoundedLG` read it.
+  - `CcSurfaceTheme`: card shadow (`hasCardShadow`, colour, blur, offset) and
+    border widths. `CcWidgetHelper.getBoxShadows`, `CcCard` and
+    `context.borderSubtle/Medium/Strong` read it.
+  - `CcMotionTheme`: `short` / `medium` / `long` durations and the expand
+    `curve`. `CcOptionTile`, `CcCalendarMonthGrid`, `CcQuickDateRow`,
+    `CcYearGrid`, `CcSettingsGroup` and `CcFadeWidget` read it.
+  - `CcStatusColors`: success, warning, error, info. `CcBaseDialog`,
+    `CcPullToRefreshMixin`, `CcLoadMoreList` and the curved navigation badge
+    read it.
+
 - `CcTwoColumn` splits evenly along a vertical fold or hinge
   (`MediaQuery.displayFeatures`) and puts the crease in the gap;
   `CcTwoColumn.verticalFoldOf`.
@@ -46,6 +62,21 @@
 
 ### Breaking (next release: 3.0.0)
 
+- `CcWidgetHelper.getBorderRoundedLG()` takes a `BuildContext`, to read
+  `CcShapeTheme.cardRadius`. Migration: `getBorderRoundedLG(context)`.
+- Widget defaults come from the theme instead of fixed `CcBaseColors`
+  (identical for an app whose scheme uses the same colours): navigation bar,
+  rail and adaptive scaffold (active `primary` instead of `brand500`, active
+  icon `onPrimary`, inactive `onSurface` at 50 %, light background
+  `surface`), `CcFloatingActionButton` (`backgroundColor` / `foregroundColor`
+  are nullable; defaults `onSurface` at 70 % / `surface`), `CcTextField`
+  (fill `surface`, border `onSurface` at 50 %), `CcCountDown` (`onSurface`;
+  it was black, unreadable on dark themes), `CcAppNameWidget` (`onSurface` at
+  40 %), `CcLoadMoreList` text (`onSurfaceVariant`), `CcBodyShowMessage`
+  confirm text (`onPrimary`), the card shadow's under-layer (`surface`).
+  Migration: pass the colour explicitly to keep a different one. Still fixed
+  on purpose: social sign-in brand colours, icon illustration palettes, and
+  the contrast ink of `CcTicketLabel`.
 - `CcCustomRefreshIndicatorState` is private: one public type per file, and
   nothing used it. Migration: use `CcCustomRefreshIndicator` only.
 - Removed `CcCurvedNavigationMixin`. It built the bottom bar and the rail

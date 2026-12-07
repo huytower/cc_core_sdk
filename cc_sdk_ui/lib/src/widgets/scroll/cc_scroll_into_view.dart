@@ -42,4 +42,3 @@ class _CcScrollIntoViewState extends State<CcScrollIntoView> {
   @override
   Widget build(BuildContext context) => widget.child;
 }
-

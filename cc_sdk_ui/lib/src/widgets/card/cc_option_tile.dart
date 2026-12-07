@@ -61,7 +61,7 @@ class CcOptionTile extends StatelessWidget {
           children: [
             const Positioned.fill(child: CcGlassyGradientBackground()),
             AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
+              duration: CcMotionTheme.of(context).short,
               constraints: BoxConstraints(minHeight: context.respDim(60)),
               padding: EdgeInsets.symmetric(
                 horizontal: context.respPadding(CcPaddingParams.PAGE_XS),

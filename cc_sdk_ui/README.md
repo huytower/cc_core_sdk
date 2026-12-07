@@ -94,6 +94,26 @@ Text(
 If you want app-level theme integration, consume `PrjColors` from `modules/theme` and `Theme.of(context).colorScheme` in
 widgets instead of hardcoded values.
 
+### Visual styles (themable tokens)
+
+Shape, surface, motion and status colours are `ThemeExtension`s. Register them in each `ThemeData`; a visual style is
+just a different set of values. Without them, every widget uses the `standard` value (the SDK's historical look).
+
+```dart
+ThemeData(
+  extensions: [
+    CcShapeTheme.standard.copyWith(radiusLg: 24, cardRadius: 20), // rounder
+    CcSurfaceTheme.standard.copyWith(hasCardShadow: false),       // flat
+    CcMotionTheme.standard.copyWith(curve: Curves.easeOutBack),   // lively
+    const CcStatusColors(),
+  ],
+)
+```
+
+Widgets read them through `CcShapeTheme.of(context)` (or `context.br*`), `CcSurfaceTheme.of(context)`,
+`CcMotionTheme.of(context)` and `CcStatusColors.of(context)`. New SDK widgets take colours from `ColorScheme` or these
+extensions, never from `CcBaseColors` directly (brand marks and illustrations excepted).
+
 ## Dependencies
 
 - `cc_sdk`: Core functionality and utilities

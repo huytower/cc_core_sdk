@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 class CcFloatingActionButton extends StatelessWidget {
   final Widget? icon;
   final IconData? iconData;
-  final Color backgroundColor;
-  final Color foregroundColor;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
   final String? heroTag;
   final bool mini;
   final double? elevation;
@@ -22,8 +22,8 @@ class CcFloatingActionButton extends StatelessWidget {
     Key? key,
     this.icon,
     this.iconData,
-    this.backgroundColor = CcBaseColors.neutral70,
-    this.foregroundColor = CcBaseColors.white100,
+    this.backgroundColor,
+    this.foregroundColor,
     this.heroTag,
     this.mini = false,
     this.elevation = 6.0,
@@ -39,8 +39,8 @@ class CcFloatingActionButton extends StatelessWidget {
     required this.interactionType,
     this.icon,
     this.iconData,
-    this.backgroundColor = CcBaseColors.neutral70,
-    this.foregroundColor = CcBaseColors.white100,
+    this.backgroundColor,
+    this.foregroundColor,
     this.heroTag,
     this.mini = false,
     this.elevation = 6.0,
@@ -56,8 +56,8 @@ class CcFloatingActionButton extends StatelessWidget {
     required VoidCallback onTap,
     Widget? icon,
     IconData? iconData,
-    Color backgroundColor = CcBaseColors.neutral70,
-    Color foregroundColor = CcBaseColors.white100,
+    Color? backgroundColor,
+    Color? foregroundColor,
     String? heroTag,
     bool mini = false,
     double? elevation = 6.0,
@@ -85,8 +85,8 @@ class CcFloatingActionButton extends StatelessWidget {
     required VoidCallback onTap,
     Widget? icon,
     IconData? iconData,
-    Color backgroundColor = CcBaseColors.neutral70,
-    Color foregroundColor = CcBaseColors.white100,
+    Color? backgroundColor,
+    Color? foregroundColor,
     String? heroTag,
     bool mini = false,
     double? elevation = 6.0,
@@ -113,8 +113,8 @@ class CcFloatingActionButton extends StatelessWidget {
   factory CcFloatingActionButton.static({
     Widget? icon,
     IconData? iconData,
-    Color backgroundColor = CcBaseColors.neutral70,
-    Color foregroundColor = CcBaseColors.white100,
+    Color? backgroundColor,
+    Color? foregroundColor,
     String? heroTag,
     bool mini = false,
     double? elevation = 6.0,
@@ -142,13 +142,15 @@ class CcFloatingActionButton extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final scheme = context.ccColorScheme;
     final effectiveIcon =
-        icon ?? Icon(iconData ?? Icons.add, color: foregroundColor);
+        icon ??
+        Icon(iconData ?? Icons.add, color: foregroundColor ?? scheme.surface);
 
     final baseButton = DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: backgroundColor,
+        color: backgroundColor ?? scheme.onSurface.withValues(alpha: 0.7),
         boxShadow: [
           BoxShadow(
             color: context.ccColorScheme.onSurface.withValues(alpha: 0.2),

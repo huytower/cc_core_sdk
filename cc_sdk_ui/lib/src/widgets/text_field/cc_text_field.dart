@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/config/tokens/cc_base_colors.dart';
 import '../../core/config/tokens/cc_padding_params.dart';
 import '../../core/extensions/cc_context_extension.dart';
 import '../../core/extensions/common/cc_responsive_extension.dart';
@@ -60,17 +59,19 @@ class CcTextField extends StatelessWidget {
           EdgeInsets.only(bottom: context.respPadding(CcPaddingParams.PAGE_MD)),
       height: effectiveHeight,
       decoration: BoxDecoration(
-        color: color ?? CcBaseColors.white100,
+        color: color ?? context.ccColorScheme.surface,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
-          color: borderColor ?? CcBaseColors.neutral50,
+          color:
+              borderColor ??
+              context.ccColorScheme.onSurface.withValues(alpha: 0.5),
           width: borderWidth,
         ),
         boxShadow: [
-          const BoxShadow(
-            color: CcBaseColors.neutral5,
+          BoxShadow(
+            color: context.ccColorScheme.shadow.withValues(alpha: 0.05),
             blurRadius: 4,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),

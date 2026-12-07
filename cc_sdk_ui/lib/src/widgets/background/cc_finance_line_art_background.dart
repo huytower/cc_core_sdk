@@ -169,4 +169,3 @@ class _CcFinanceLineArtPainter extends CustomPainter {
       oldDelegate.nodeColor != nodeColor ||
       oldDelegate.fillColor != fillColor;
 }
-

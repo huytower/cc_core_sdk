@@ -2,8 +2,9 @@
 // (https://pub.dev/packages/curved_navigation_bar_pro), MIT License,
 // Copyright (c) 2026 aslamambiloly. Full notice: LICENSE in this folder.
 
-import 'package:cc_sdk_ui/src/core/config/tokens/cc_base_colors.dart';
+import 'package:cc_sdk_ui/src/core/config/theme/cc_status_colors.dart';
 import 'package:cc_sdk_ui/src/core/config/tokens/cc_typography_params.dart';
+import 'package:cc_sdk_ui/src/core/extensions/cc_context_extension.dart';
 import 'package:cc_sdk_ui/src/core/extensions/common/cc_responsive_extension.dart';
 import 'package:flutter/material.dart';
 
@@ -57,7 +58,7 @@ class CcCurvedBadge extends StatelessWidget {
         minHeight: hasDot ? 8 : 16,
       ),
       decoration: BoxDecoration(
-        color: badgeColor ?? CcBaseColors.errorRed,
+        color: badgeColor ?? CcStatusColors.of(context).error,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: borderColor, width: 1.5),
       ),
@@ -69,7 +70,7 @@ class CcCurvedBadge extends StatelessWidget {
               child: Text(
                 text,
                 style: TextStyle(
-                  color: badgeTextColor ?? CcBaseColors.white100,
+                  color: badgeTextColor ?? context.ccColorScheme.onError,
                   fontSize: context.respFontSize(9),
                   fontWeight: CcTypographyParams.bold,
                   height: 1.0,
@@ -79,4 +80,3 @@ class CcCurvedBadge extends StatelessWidget {
     );
   }
 }
-

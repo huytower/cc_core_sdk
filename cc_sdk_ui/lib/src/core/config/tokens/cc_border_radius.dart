@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/extensions/common/cc_responsive_extension.dart';
+import '../theme/cc_shape_theme.dart';
 
 /// CcBorderRadius: Responsive border-radius design tokens.
 ///
 /// Purpose:
 /// - Replace ad-hoc `BorderRadius.circular(context.respDim(N))` usages with
 ///   semantic, project-wide consistent radii.
+/// - Follow the theme's [CcShapeTheme], so a visual style changes every
+///   radius at once.
 /// - Keep radii responsive (scaled by [BuildContext.respDim]) so they adapt to
 ///   screen size like every other dimension in the design system.
 ///
@@ -23,27 +26,28 @@ abstract class CcBorderRadius {
 
   /// Extra-small radius. Use for chips, tiny indicators.
   static BorderRadius xs(BuildContext context) =>
-      BorderRadius.circular(context.respDim(4));
+      BorderRadius.circular(context.respDim(CcShapeTheme.of(context).radiusXs));
 
   /// Small radius. Use for buttons, inputs, tile accents.
   static BorderRadius sm(BuildContext context) =>
-      BorderRadius.circular(context.respDim(8));
+      BorderRadius.circular(context.respDim(CcShapeTheme.of(context).radiusSm));
 
   /// Medium radius. Use for medium tiles, secondary cards.
   static BorderRadius md(BuildContext context) =>
-      BorderRadius.circular(context.respDim(12));
+      BorderRadius.circular(context.respDim(CcShapeTheme.of(context).radiusMd));
 
   /// Large radius. The default card / container / dialog radius.
   static BorderRadius lg(BuildContext context) =>
-      BorderRadius.circular(context.respDim(16));
+      BorderRadius.circular(context.respDim(CcShapeTheme.of(context).radiusLg));
 
   /// Extra-large radius. Use for hero banners, pills, large surfaces.
   static BorderRadius xl(BuildContext context) =>
-      BorderRadius.circular(context.respDim(24));
+      BorderRadius.circular(context.respDim(CcShapeTheme.of(context).radiusXl));
 
   /// Extra-extra-large radius. Use for fully-rounded large surfaces.
-  static BorderRadius xxl(BuildContext context) =>
-      BorderRadius.circular(context.respDim(32));
+  static BorderRadius xxl(BuildContext context) => BorderRadius.circular(
+    context.respDim(CcShapeTheme.of(context).radiusXxl),
+  );
 
   // ==========================================================================
   // SEMANTIC RADII

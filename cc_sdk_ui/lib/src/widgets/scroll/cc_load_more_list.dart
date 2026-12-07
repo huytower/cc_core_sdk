@@ -1,5 +1,6 @@
-import 'package:cc_sdk_ui/src/core/config/tokens/cc_base_colors.dart';
+import 'package:cc_sdk_ui/src/core/config/theme/cc_status_colors.dart';
 import 'package:cc_sdk_ui/src/core/config/tokens/cc_typography_params.dart';
+import 'package:cc_sdk_ui/src/core/extensions/cc_context_extension.dart';
 import 'package:cc_sdk_ui/src/widgets/flex/cc_flex.dart';
 import 'package:cc_sdk_ui/src/widgets/scroll/cc_load_more_labels.dart';
 import 'package:cc_sdk_ui/src/widgets/space/cc_space.dart';
@@ -105,7 +106,10 @@ class _CcLoadMoreListState extends State<CcLoadMoreList> {
       case _LoadState.failed:
         return InkWell(
           onTap: _retry,
-          child: _buildText(labels.failed, color: CcBaseColors.errorRed),
+          child: _buildText(
+            labels.failed,
+            color: CcStatusColors.of(context).error,
+          ),
         );
       case _LoadState.idle:
         _scheduleLoad();
@@ -129,7 +133,7 @@ class _CcLoadMoreListState extends State<CcLoadMoreList> {
     return CcText(
       text,
       fontSize: CcTypographyParams.bodyLarge,
-      color: color ?? CcBaseColors.gray700,
+      color: color ?? context.ccColorScheme.onSurfaceVariant,
       textAlign: TextAlign.center,
       align: Alignment.center,
     );

@@ -123,17 +123,12 @@ class CcBaseDialog extends StatelessWidget {
   );
 
   Widget buildIconAlert(BuildContext context) {
+    final colors = CcStatusColors.of(context);
     final (icon, color) = switch (status ?? CcDialogStatus.ERROR) {
-      CcDialogStatus.ERROR => (Icons.error_outline, CcBaseColors.errorRed),
-      CcDialogStatus.INFO => (
-        Icons.announcement_outlined,
-        CcBaseColors.infoBlue,
-      ),
-      CcDialogStatus.SUCCESS => (Icons.check_circle, CcBaseColors.successGreen),
-      CcDialogStatus.WARNING => (
-        Icons.warning_outlined,
-        CcBaseColors.warningAmber,
-      ),
+      CcDialogStatus.ERROR => (Icons.error_outline, colors.error),
+      CcDialogStatus.INFO => (Icons.announcement_outlined, colors.info),
+      CcDialogStatus.SUCCESS => (Icons.check_circle, colors.success),
+      CcDialogStatus.WARNING => (Icons.warning_outlined, colors.warning),
     };
     return Icon(icon, size: context.respIconSize(), color: color);
   }

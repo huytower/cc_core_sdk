@@ -113,22 +113,24 @@ class CcCurvedNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasDark = context.hasDarkMode;
+    final scheme = context.ccColorScheme;
 
     // Theme-aware default colors
     // Use transparent in Dark Mode to avoid "black spots" on curved corners
-    // when placed over gradients. Keep white in Light Mode as it works correctly.
+    // when placed over gradients. Light Mode takes the surface colour.
     final themeBackgroundColor =
         backgroundColor ??
-        (hasDark ? CcBaseColors.transparent : CcBaseColors.white100);
-    final themeActiveColor = activeColor ?? CcBaseColors.brand500;
-    final themeActiveIconColor = activeIconColor ?? CcBaseColors.white100;
+        (hasDark ? CcBaseColors.transparent : scheme.surface);
+    final themeActiveColor = activeColor ?? scheme.primary;
+    final themeActiveIconColor = activeIconColor ?? scheme.onPrimary;
     final themeInactiveColor =
-        inactiveColor ??
-        (hasDark ? CcBaseColors.white50 : CcBaseColors.neutral50);
-    final themeFabColor = fabColor ?? CcBaseColors.brand500;
+        inactiveColor ?? scheme.onSurface.withValues(alpha: 0.5);
+    final themeFabColor = fabColor ?? themeActiveColor;
     final themeShadowColor =
         shadowColor ??
-        (hasDark ? CcBaseColors.transparent : CcBaseColors.neutral10);
+        (hasDark
+            ? CcBaseColors.transparent
+            : scheme.shadow.withValues(alpha: 0.1));
 
     return CcCurvedBarView(
       items: items,

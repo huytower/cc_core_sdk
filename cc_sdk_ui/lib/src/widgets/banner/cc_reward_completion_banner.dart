@@ -101,4 +101,3 @@ class _CcRewardCompletionBannerState extends State<CcRewardCompletionBanner>
     );
   }
 }
-

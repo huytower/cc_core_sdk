@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/config/tokens/cc_base_colors.dart';
 import '../../core/config/tokens/cc_typography_params.dart';
+import '../../core/extensions/cc_context_extension.dart';
 import '../../core/extensions/common/cc_responsive_extension.dart';
 import 'cc_text.dart';
 
@@ -28,6 +28,6 @@ class CcAppNameWidget extends StatelessWidget {
     align: align ?? Alignment.center,
     fontWeight: CcTypographyParams.bold,
     fontSize: context.respFontSize(fontSize),
-    color: color ?? CcBaseColors.neutral40,
+    color: color ?? context.ccColorScheme.onSurface.withValues(alpha: 0.4),
   );
 }

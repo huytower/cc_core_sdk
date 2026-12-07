@@ -85,7 +85,7 @@ class _CcYearGridState extends State<CcYearGrid> {
       onTap: () => widget.onYearTap(year),
       borderRadius: context.brLg,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: CcMotionTheme.of(context).short,
         decoration: BoxDecoration(
           color: hasSelected ? scheme.primary : Colors.transparent,
           borderRadius: context.brLg,

@@ -27,4 +27,3 @@ class CcNavigationRailScope extends InheritedWidget {
   bool updateShouldNotify(CcNavigationRailScope oldWidget) =>
       railVisible != oldWidget.railVisible;
 }
-

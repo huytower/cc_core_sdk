@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../config/tokens/cc_base_colors.dart';
+import '../config/theme/cc_shape_theme.dart';
+import '../config/theme/cc_surface_theme.dart';
 import '../config/tokens/cc_circular_params.dart';
 import '../extensions/cc_context_extension.dart';
 
@@ -17,6 +18,9 @@ class CcWidgetHelper {
   // SHADOWS & BORDERS
   // ==========================================================================
 
+  /// The card drop shadow of the theme's [CcSurfaceTheme]; each argument
+  /// overrides one of its values.
+  ///
   /// MUST set these orders, to avoid transparent with drop shadow issue
   static List<BoxShadow> getBoxShadows(
     BuildContext context, {
@@ -26,29 +30,39 @@ class CcWidgetHelper {
     double? blurRadius,
     double? spreadRadius,
     Color? backgroundColor,
-  }) => [
-    /// 2 - drop background of child widget
-    BoxShadow(
-      color: shadowColor ?? context.ccColorScheme.outlineVariant,
-      spreadRadius: spreadRadius ?? 0.0,
-      blurRadius: blurRadius ?? 3.0,
-      offset: Offset(x ?? 2.0, y ?? 2.0),
-    ),
+  }) {
+    final surface = CcSurfaceTheme.of(context);
+    return [
+      /// 2 - drop background of child widget
+      BoxShadow(
+        color:
+            shadowColor ??
+            surface.cardShadowColor ??
+            context.ccColorScheme.outlineVariant,
+        spreadRadius: spreadRadius ?? 0.0,
+        blurRadius: blurRadius ?? surface.cardShadowBlur,
+        offset: Offset(
+          x ?? surface.cardShadowOffset.dx,
+          y ?? surface.cardShadowOffset.dy,
+        ),
+      ),
 
-    /// 1 - below background of child widget,
-    BoxShadow(
-      color: backgroundColor ?? CcBaseColors.white100,
-      spreadRadius: 0,
-      blurRadius: 0,
-      offset: Offset.zero,
-    ),
-  ];
+      /// 1 - below background of child widget,
+      BoxShadow(
+        color: backgroundColor ?? context.ccColorScheme.surface,
+        spreadRadius: 0,
+        blurRadius: 0,
+        offset: Offset.zero,
+      ),
+    ];
+  }
 
   static BorderRadius getCircleBorderRadius() =>
       BorderRadius.circular(CcCircularParams.CIRCLE);
 
-  static BorderRadius getBorderRoundedLG() =>
-      BorderRadius.circular(CcCircularParams.CARD);
+  /// The card corner of the theme's [CcShapeTheme] (not scaled).
+  static BorderRadius getBorderRoundedLG(BuildContext context) =>
+      BorderRadius.circular(CcShapeTheme.of(context).cardRadius);
 
   static BorderRadius getBorderRoundedMD() =>
       BorderRadius.circular(CcCircularParams.BUTTON);

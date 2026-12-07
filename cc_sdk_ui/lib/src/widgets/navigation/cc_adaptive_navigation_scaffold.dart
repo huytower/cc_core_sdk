@@ -162,7 +162,7 @@ class _CcAdaptiveNavigationScaffoldState
         widget.systemBarBackgroundColor ??
         (context.hasDarkMode
             ? CcBaseColors.transparent
-            : CcBaseColors.white100);
+            : context.ccColorScheme.surface);
     return ColoredBox(
       color: background,
       child: Padding(

@@ -123,8 +123,8 @@ class CcCard extends StatelessWidget {
           EdgeInsets.all(context.respPadding(CcPaddingParams.SPACE_LG)),
       decoration: BoxDecoration(
         color: cardBackgroundColor,
-        borderRadius: CcWidgetHelper.getBorderRoundedLG(),
-        boxShadow: hasShadow
+        borderRadius: CcWidgetHelper.getBorderRoundedLG(context),
+        boxShadow: hasShadow && CcSurfaceTheme.of(context).hasCardShadow
             ? CcWidgetHelper.getBoxShadows(
                 context,
                 backgroundColor: cardBackgroundColor,

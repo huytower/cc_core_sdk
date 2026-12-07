@@ -2,6 +2,11 @@
 // on cc_sdk (import package:cc_sdk/export_cc_sdk.dart for .Log(), helpers,
 // capability interfaces).
 // Core Config, Enums & Tokens
+// Themable design tokens (ThemeExtensions; each falls back to .standard)
+export 'package:cc_sdk_ui/src/core/config/theme/cc_motion_theme.dart';
+export 'package:cc_sdk_ui/src/core/config/theme/cc_shape_theme.dart';
+export 'package:cc_sdk_ui/src/core/config/theme/cc_status_colors.dart';
+export 'package:cc_sdk_ui/src/core/config/theme/cc_surface_theme.dart';
 export 'package:cc_sdk_ui/src/core/config/tokens/cc_base_colors.dart';
 export 'package:cc_sdk_ui/src/core/config/tokens/cc_border_params.dart';
 export 'package:cc_sdk_ui/src/core/config/tokens/cc_border_radius.dart';

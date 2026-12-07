@@ -84,7 +84,9 @@ class _CcDateWheelSheetState extends State<CcDateWheelSheet> {
   // Whole days: the time of the limits does not narrow the choice.
   late final DateTime _first = DateUtils.dateOnly(widget.firstDate);
   late final DateTime _last = DateUtils.dateOnly(widget.lastDate);
-  late final DateTime _initial = _within(DateUtils.dateOnly(widget.initialDate));
+  late final DateTime _initial = _within(
+    DateUtils.dateOnly(widget.initialDate),
+  );
 
   late int _year = _initial.year;
   late int _month = _initial.month;

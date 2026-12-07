@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/config/theme/cc_motion_theme.dart';
+
 class CcFadeWidget extends StatelessWidget {
   const CcFadeWidget({Key? key, required this.child, this.visible = true})
     : super(key: key);
@@ -10,8 +12,8 @@ class CcFadeWidget extends StatelessWidget {
   final Widget child;
 
   @override
-  AnimatedOpacity build(c) => AnimatedOpacity(
-    duration: const Duration(milliseconds: 500),
+  AnimatedOpacity build(BuildContext context) => AnimatedOpacity(
+    duration: CcMotionTheme.of(context).long,
     opacity: visible ? 1.0 : 0.0,
     child: visible ? child : const SizedBox(),
   );
