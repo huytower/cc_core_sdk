@@ -151,13 +151,13 @@ class CcFloatingActionButton extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: backgroundColor ?? scheme.onSurface.withValues(alpha: 0.7),
-        boxShadow: [
-          BoxShadow(
-            color: context.ccColorScheme.onSurface.withValues(alpha: 0.2),
-            blurRadius: elevation ?? context.respDim(6.0),
-            offset: Offset(0, elevation ?? context.respDim(6.0) / 2),
+        boxShadow: context.themedShadow(
+          CcShadowToken(
+            opacity: 0.2,
+            blur: elevation ?? 6,
+            offset: Offset(0, elevation ?? 3),
           ),
-        ],
+        ),
       ),
       child: SizedBox(
         width: mini ? 40 : 56,

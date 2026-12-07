@@ -19,7 +19,8 @@ class CcWidgetHelper {
   // ==========================================================================
 
   /// The card drop shadow of the theme's [CcSurfaceTheme]; each argument
-  /// overrides one of its values.
+  /// overrides one of its values. The shadow colour's opacity is scaled by
+  /// [CcSurfaceTheme.shadowStrength]; a strength of 0 returns no shadows.
   ///
   /// MUST set these orders, to avoid transparent with drop shadow issue
   static List<BoxShadow> getBoxShadows(
@@ -32,13 +33,17 @@ class CcWidgetHelper {
     Color? backgroundColor,
   }) {
     final surface = CcSurfaceTheme.of(context);
+    if (!surface.hasShadows) return const [];
+    final color =
+        shadowColor ??
+        surface.cardShadowColor ??
+        context.ccColorScheme.outlineVariant;
     return [
       /// 2 - drop background of child widget
       BoxShadow(
-        color:
-            shadowColor ??
-            surface.cardShadowColor ??
-            context.ccColorScheme.outlineVariant,
+        color: color.withValues(
+          alpha: (color.a * surface.shadowStrength).clamp(0.0, 1.0),
+        ),
         spreadRadius: spreadRadius ?? 0.0,
         blurRadius: blurRadius ?? surface.cardShadowBlur,
         offset: Offset(

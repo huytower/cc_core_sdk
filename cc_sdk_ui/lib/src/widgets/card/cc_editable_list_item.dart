@@ -41,8 +41,6 @@ class CcEditableListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.ccColorScheme;
-
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -52,13 +50,7 @@ class CcEditableListItem extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: context.brLg,
             border: context.borderSubtle,
-            boxShadow: [
-              BoxShadow(
-                color: scheme.onSurface.withValues(alpha: 0.04),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            boxShadow: context.softShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

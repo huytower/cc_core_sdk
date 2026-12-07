@@ -10,15 +10,21 @@
   that falls back to it.
   - `CcShapeTheme`: corner radii. `CcBorderRadius` / `context.br*` and
     `CcWidgetHelper.getBorderRoundedLG` read it.
-  - `CcSurfaceTheme`: card shadow (`hasCardShadow`, colour, blur, offset) and
-    border widths. `CcWidgetHelper.getBoxShadows`, `CcCard` and
-    `context.borderSubtle/Medium/Strong` read it.
+  - `CcSurfaceTheme`: shadows and border widths. Three named shadow recipes
+    (`softShadow`, `raisedShadow`, `glowShadow`, each a `CcShadowToken` of
+    opacity, blur, offset and spread) and a `shadowStrength` that multiplies
+    the opacity of every shadow (0 = flat style, `hasShadows` false). Read
+    through `context.softShadow`, `context.raisedShadow`,
+    `context.glowShadow(color)` and `context.themedShadow(token, color:)`
+    for one-off recipes. Every SDK widget shadow goes through it, as do
+    `CcWidgetHelper.getBoxShadows` (card shadow colour, blur, offset),
+    `CcCard` and `context.borderSubtle/Medium/Strong`.
   - `CcMotionTheme`: `short` / `medium` / `long` durations and the expand
     `curve`. `CcOptionTile`, `CcCalendarMonthGrid`, `CcQuickDateRow`,
     `CcYearGrid`, `CcSettingsGroup` and `CcFadeWidget` read it.
   - `CcStatusColors`: success, warning, error, info. `CcBaseDialog`,
     `CcPullToRefreshMixin`, `CcLoadMoreList` and the curved navigation badge
-    read it.
+    read it. `context.ccStatusColors` reads it too.
 
 - `CcTwoColumn` splits evenly along a vertical fold or hinge
   (`MediaQuery.displayFeatures`) and puts the crease in the gap;
@@ -64,6 +70,10 @@
 
 - `CcWidgetHelper.getBorderRoundedLG()` takes a `BuildContext`, to read
   `CcShapeTheme.cardRadius`. Migration: `getBorderRoundedLG(context)`.
+- Widget shadows go through `CcSurfaceTheme`, so they scale with the window
+  (`respDim`) everywhere: `CcEditBadge` and `CcFloatingActionButton`
+  (`elevation`), which used fixed sizes, grow slightly on tablets.
+  `CcWidgetHelper.getBoxShadows` returns no shadow when `shadowStrength` is 0.
 - Widget defaults come from the theme instead of fixed `CcBaseColors`
   (identical for an app whose scheme uses the same colours): navigation bar,
   rail and adaptive scaffold (active `primary` instead of `brand500`, active

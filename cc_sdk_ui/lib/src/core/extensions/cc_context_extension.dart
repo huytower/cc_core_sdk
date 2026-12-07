@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../config/theme/cc_shadow_token.dart';
+import '../config/theme/cc_status_colors.dart';
 import '../config/theme/cc_surface_theme.dart';
 import '../config/tokens/cc_border_radius.dart';
 import '../layout/cc_scale.dart';
@@ -21,6 +23,9 @@ extension CcContextExtension on BuildContext {
 
   /// Access the Material ColorScheme.
   ColorScheme get ccColorScheme => Theme.of(this).colorScheme;
+
+  /// The theme's feedback colours (success, warning, error, info).
+  CcStatusColors get ccStatusColors => CcStatusColors.of(this);
 
   /// Access the overall Theme.
   ThemeData get ccTheme => Theme.of(this);
@@ -117,6 +122,32 @@ extension CcContextExtension on BuildContext {
     ],
     stops: const [0.0, 0.4, 1.0],
   );
+
+  // ==========================================================================
+  // SHADOW TOKENS
+  // ==========================================================================
+
+  /// A faint, close shadow for resting cards and list items.
+  List<BoxShadow> get softShadow {
+    final surface = CcSurfaceTheme.of(this);
+    return surface.shadow(this, surface.softShadow);
+  }
+
+  /// A shadow for a control lifted off its track (selected toggle, tab).
+  List<BoxShadow> get raisedShadow {
+    final surface = CcSurfaceTheme.of(this);
+    return surface.shadow(this, surface.raisedShadow);
+  }
+
+  /// A coloured halo in [color] under a hero banner or accent card.
+  List<BoxShadow> glowShadow(Color color) {
+    final surface = CcSurfaceTheme.of(this);
+    return surface.shadow(this, surface.glowShadow, color: color);
+  }
+
+  /// A one-off shadow recipe that still follows the theme's strength.
+  List<BoxShadow> themedShadow(CcShadowToken token, {Color? color}) =>
+      CcSurfaceTheme.of(this).shadow(this, token, color: color);
 
   // ==========================================================================
   // BORDER TOKENS

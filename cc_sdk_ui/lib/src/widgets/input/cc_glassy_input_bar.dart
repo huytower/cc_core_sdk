@@ -42,14 +42,15 @@ class CcGlassyInputBar extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: scheme.shadow.withValues(alpha: 0.06),
-            blurRadius: context.respDim(24),
-            offset: Offset(0, context.respDim(10)),
-            spreadRadius: context.respDim(-4),
+        boxShadow: context.themedShadow(
+          const CcShadowToken(
+            opacity: 0.06,
+            blur: 24,
+            offset: Offset(0, 10),
+            spread: -4,
           ),
-        ],
+          color: scheme.shadow,
+        ),
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -91,13 +92,10 @@ class CcGlassyInputBar extends StatelessWidget {
                   ],
           ),
           borderRadius: radius,
-          boxShadow: [
-            BoxShadow(
-              color: scheme.primary.withValues(alpha: 0.1),
-              blurRadius: context.respDim(12),
-              offset: Offset(context.respDim(4), context.respDim(4)),
-            ),
-          ],
+          boxShadow: context.themedShadow(
+            const CcShadowToken(opacity: 0.1, blur: 12, offset: Offset(4, 4)),
+            color: scheme.primary,
+          ),
         ),
       ),
       0,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/config/theme/cc_shadow_token.dart';
 import '../../core/config/tokens/cc_padding_params.dart';
 import '../../core/extensions/cc_context_extension.dart';
 import '../../core/extensions/common/cc_responsive_extension.dart';
@@ -67,13 +68,10 @@ class CcTextField extends StatelessWidget {
               context.ccColorScheme.onSurface.withValues(alpha: 0.5),
           width: borderWidth,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: context.ccColorScheme.shadow.withValues(alpha: 0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: context.themedShadow(
+          const CcShadowToken(opacity: 0.05, blur: 4, offset: Offset(0, 2)),
+          color: context.ccColorScheme.shadow,
+        ),
       ),
       alignment: Alignment.center,
       child: TextFormField(

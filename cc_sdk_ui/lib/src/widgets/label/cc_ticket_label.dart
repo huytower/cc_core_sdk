@@ -57,13 +57,14 @@ class CcTicketLabel extends StatelessWidget {
         color: background,
         shape: shape,
         shadows: hasShadow
-            ? [
-                BoxShadow(
-                  color: scheme.shadow.withValues(alpha: 0.13),
-                  blurRadius: context.respDim(3),
-                  offset: Offset(0, context.respDim(1.5)),
+            ? context.themedShadow(
+                const CcShadowToken(
+                  opacity: 0.13,
+                  blur: 3,
+                  offset: Offset(0, 1.5),
                 ),
-              ]
+                color: scheme.shadow,
+              )
             : null,
       ),
       child: CustomPaint(

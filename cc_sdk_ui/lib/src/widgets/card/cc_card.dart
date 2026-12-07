@@ -124,7 +124,7 @@ class CcCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cardBackgroundColor,
         borderRadius: CcWidgetHelper.getBorderRoundedLG(context),
-        boxShadow: hasShadow && CcSurfaceTheme.of(context).hasCardShadow
+        boxShadow: hasShadow && CcSurfaceTheme.of(context).hasShadows
             ? CcWidgetHelper.getBoxShadows(
                 context,
                 backgroundColor: cardBackgroundColor,

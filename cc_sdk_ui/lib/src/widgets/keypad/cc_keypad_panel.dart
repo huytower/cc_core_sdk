@@ -90,13 +90,14 @@ class CcKeypadPanel<T> extends StatelessWidget {
           decoration: BoxDecoration(
             color: scheme.surfaceContainerHighest.withValues(alpha: 0.8),
             borderRadius: radius,
-            boxShadow: [
-              BoxShadow(
-                color: scheme.shadow.withValues(alpha: 0.12),
-                blurRadius: context.respDim(12),
-                offset: Offset(0, -context.respDim(2)),
+            boxShadow: context.themedShadow(
+              const CcShadowToken(
+                opacity: 0.12,
+                blur: 12,
+                offset: Offset(0, -2),
               ),
-            ],
+              color: scheme.shadow,
+            ),
           ),
           child: ClipRRect(
             borderRadius: radius,

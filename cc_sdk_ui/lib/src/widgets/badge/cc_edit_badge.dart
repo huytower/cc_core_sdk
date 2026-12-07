@@ -28,12 +28,10 @@ class CcEditBadge extends StatelessWidget {
           color: color,
           shape: BoxShape.circle,
           border: Border.all(color: scheme.surface, width: 1.5),
-          boxShadow: [
-            BoxShadow(
-              color: scheme.shadow.withValues(alpha: 0.3),
-              blurRadius: 4,
-            ),
-          ],
+          boxShadow: context.themedShadow(
+            const CcShadowToken(opacity: 0.3, blur: 4, offset: Offset.zero),
+            color: scheme.shadow,
+          ),
         ),
         child: Icon(
           icon,

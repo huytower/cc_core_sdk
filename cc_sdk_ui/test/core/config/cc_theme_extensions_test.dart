@@ -101,7 +101,7 @@ void main() {
       final shadow = CcWidgetHelper.getBoxShadows(context).first;
       expect(shadow.blurRadius, 12);
       expect(shadow.offset, const Offset(0, 6));
-      expect(shadow.color, Colors.red);
+      expect(shadow.color, isSameColorAs(Colors.red));
     });
 
     testWidgets('a flat style drops the CcCard shadow', (tester) async {
@@ -110,7 +110,7 @@ void main() {
 
       await _pumpContext(
         tester,
-        extensions: [CcSurfaceTheme.standard.copyWith(hasCardShadow: false)],
+        extensions: [CcSurfaceTheme.standard.copyWith(shadowStrength: 0)],
         child: const CcCard(child: Text('flat')),
       );
       expect(_cardDecoration(tester).boxShadow, isNull);
@@ -133,6 +133,69 @@ void main() {
     });
   });
 
+  group('shadow tokens', () {
+    testWidgets('standard soft shadow: onSurface at 4%, scaled', (
+      tester,
+    ) async {
+      final context = await _pumpContext(tester);
+      final shadow = context.softShadow.single;
+      final onSurface = Theme.of(context).colorScheme.onSurface;
+
+      expect(shadow.color.a, closeTo(onSurface.a * 0.04, 0.005));
+      expect(shadow.blurRadius, context.respDim(10));
+      expect(shadow.offset, Offset(0, context.respDim(4)));
+    });
+
+    testWidgets('shadowStrength scales every token', (tester) async {
+      final context = await _pumpContext(
+        tester,
+        extensions: [CcSurfaceTheme.standard.copyWith(shadowStrength: 2)],
+      );
+
+      expect(context.raisedShadow.single.color.a, closeTo(0.24, 0.005));
+      expect(
+        context.glowShadow(Colors.blue).single.color.a,
+        closeTo(0.5, 0.005),
+      );
+    });
+
+    testWidgets('strength 0 draws no shadow anywhere', (tester) async {
+      final context = await _pumpContext(
+        tester,
+        extensions: [CcSurfaceTheme.standard.copyWith(shadowStrength: 0)],
+      );
+
+      expect(context.softShadow, isEmpty);
+      expect(context.glowShadow(Colors.blue), isEmpty);
+      expect(
+        context.themedShadow(
+          const CcShadowToken(opacity: 1, blur: 4, offset: Offset.zero),
+        ),
+        isEmpty,
+      );
+      expect(CcWidgetHelper.getBoxShadows(context), isEmpty);
+    });
+
+    testWidgets('a token keeps its colour and scaled spread', (tester) async {
+      final context = await _pumpContext(tester);
+      final shadow = context
+          .themedShadow(
+            const CcShadowToken(
+              opacity: 0.5,
+              blur: 8,
+              offset: Offset(2, 2),
+              spread: -4,
+            ),
+            color: Colors.red,
+          )
+          .single;
+
+      expect(shadow.color.r, Colors.red.r);
+      expect(shadow.color.a, closeTo(0.5, 0.005));
+      expect(shadow.spreadRadius, context.respDim(-4));
+    });
+  });
+
   test('lerp blends sizes and colours, switches motion halfway', () {
     const sharp = CcShapeTheme(radiusLg: 0);
     const round = CcShapeTheme(radiusLg: 20);
@@ -143,7 +206,14 @@ void main() {
     expect(fast.lerp(slow, 0.4).short, fast.short);
     expect(fast.lerp(slow, 0.6).short, slow.short);
 
-    const flat = CcSurfaceTheme(hasCardShadow: false);
-    expect(CcSurfaceTheme.standard.lerp(flat, 1).hasCardShadow, isFalse);
+    const flat = CcSurfaceTheme(shadowStrength: 0);
+    expect(CcSurfaceTheme.standard.lerp(flat, 1).hasShadows, isFalse);
+
+    const near = CcShadowToken(opacity: 0, blur: 0, offset: Offset.zero);
+    const far = CcShadowToken(opacity: 1, blur: 10, offset: Offset(0, 10));
+    expect(
+      CcShadowToken.lerp(near, far, 0.5),
+      const CcShadowToken(opacity: 0.5, blur: 5, offset: Offset(0, 5)),
+    );
   });
 }

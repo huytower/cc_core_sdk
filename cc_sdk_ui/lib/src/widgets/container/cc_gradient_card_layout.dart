@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/config/theme/cc_shadow_token.dart';
 import '../../core/config/tokens/cc_padding_params.dart';
 import '../../core/extensions/cc_context_extension.dart';
 import '../../core/extensions/common/cc_responsive_extension.dart';
@@ -60,13 +61,10 @@ class CcGradientCardLayout extends StatelessWidget {
         borderRadius: BorderRadius.circular(
           context.respDim(CcPaddingParams.DESC_LG),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: context.ccColorScheme.shadow.withValues(alpha: 0.1),
-            blurRadius: context.respDim(20),
-            offset: Offset(0, context.respDim(10)),
-          ),
-        ],
+        boxShadow: context.themedShadow(
+          const CcShadowToken(opacity: 0.1, blur: 20, offset: Offset(0, 10)),
+          color: context.ccColorScheme.shadow,
+        ),
       ),
       padding: EdgeInsets.all(context.respPadding(CcPaddingParams.PAGE_XL)),
       child: child,

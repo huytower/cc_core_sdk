@@ -123,13 +123,10 @@ class CcSheetHeader extends StatelessWidget {
           scheme.onSurface.withValues(alpha: hasDark ? 0.08 : 0),
           scheme.surface,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: scheme.shadow.withValues(alpha: 0.12),
-            blurRadius: context.respDim(18),
-            offset: Offset(0, context.respDim(6)),
-          ),
-        ],
+        boxShadow: context.themedShadow(
+          const CcShadowToken(opacity: 0.12, blur: 18, offset: Offset(0, 6)),
+          color: scheme.shadow,
+        ),
       ),
       child: Icon(
         icon,

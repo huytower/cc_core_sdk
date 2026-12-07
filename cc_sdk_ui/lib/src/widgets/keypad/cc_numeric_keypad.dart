@@ -154,13 +154,10 @@ class CcNumericKeypad extends StatelessWidget {
         decoration: BoxDecoration(
           color: scheme.surface,
           borderRadius: context.brMd,
-          boxShadow: [
-            BoxShadow(
-              color: scheme.onSurface.withValues(alpha: 0.02),
-              blurRadius: context.respDim(2),
-              offset: Offset(0, context.respDim(1)),
-            ),
-          ],
+          boxShadow: context.themedShadow(
+            const CcShadowToken(opacity: 0.02, blur: 2, offset: Offset(0, 1)),
+            color: scheme.onSurface,
+          ),
         ),
         alignment: Alignment.center,
         child: child,

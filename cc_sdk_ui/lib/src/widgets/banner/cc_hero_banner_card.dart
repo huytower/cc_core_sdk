@@ -50,15 +50,7 @@ class CcHeroBannerCard extends StatelessWidget {
               color: hasFront ? color : color.withValues(alpha: 0.1),
               borderRadius: context.brXl,
               border: hasFront ? null : context.borderSubtle,
-              boxShadow: hasFront
-                  ? [
-                      BoxShadow(
-                        color: color.withValues(alpha: 0.25),
-                        blurRadius: context.respDim(20),
-                        offset: Offset(0, context.respDim(10)),
-                      ),
-                    ]
-                  : null,
+              boxShadow: hasFront ? context.glowShadow(color) : null,
             ),
             child: Row(
               children: [

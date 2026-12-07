@@ -62,13 +62,10 @@ class _CcRewardCompletionBannerState extends State<CcRewardCompletionBanner>
         decoration: BoxDecoration(
           color: widget.backgroundColor ?? scheme.surface,
           borderRadius: context.brLg,
-          boxShadow: [
-            BoxShadow(
-              color: scheme.shadow.withValues(alpha: 0.15),
-              blurRadius: context.respDim(18),
-              offset: Offset(0, context.respDim(8)),
-            ),
-          ],
+          boxShadow: context.themedShadow(
+            const CcShadowToken(opacity: 0.15, blur: 18, offset: Offset(0, 8)),
+            color: scheme.shadow,
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,

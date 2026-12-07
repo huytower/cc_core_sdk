@@ -103,15 +103,17 @@ just a different set of values. Without them, every widget uses the `standard` v
 ThemeData(
   extensions: [
     CcShapeTheme.standard.copyWith(radiusLg: 24, cardRadius: 20), // rounder
-    CcSurfaceTheme.standard.copyWith(hasCardShadow: false),       // flat
+    CcSurfaceTheme.standard.copyWith(shadowStrength: 0),          // flat
     CcMotionTheme.standard.copyWith(curve: Curves.easeOutBack),   // lively
     const CcStatusColors(),
   ],
 )
 ```
 
-Widgets read them through `CcShapeTheme.of(context)` (or `context.br*`), `CcSurfaceTheme.of(context)`,
-`CcMotionTheme.of(context)` and `CcStatusColors.of(context)`. New SDK widgets take colours from `ColorScheme` or these
+Widgets read them through `CcShapeTheme.of(context)` (or `context.br*`), `CcSurfaceTheme.of(context)` (or
+`context.softShadow` / `raisedShadow` / `glowShadow(color)` / `themedShadow(token)`), `CcMotionTheme.of(context)` and
+`CcStatusColors.of(context)` (or `context.ccStatusColors`). Never build a `BoxShadow` by hand: a one-off recipe goes
+through `context.themedShadow(const CcShadowToken(...))` so a flat style still turns it off. New SDK widgets take colours from `ColorScheme` or these
 extensions, never from `CcBaseColors` directly (brand marks and illustrations excepted).
 
 ## Dependencies

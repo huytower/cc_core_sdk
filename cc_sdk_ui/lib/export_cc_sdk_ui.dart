@@ -4,6 +4,7 @@
 // Core Config, Enums & Tokens
 // Themable design tokens (ThemeExtensions; each falls back to .standard)
 export 'package:cc_sdk_ui/src/core/config/theme/cc_motion_theme.dart';
+export 'package:cc_sdk_ui/src/core/config/theme/cc_shadow_token.dart';
 export 'package:cc_sdk_ui/src/core/config/theme/cc_shape_theme.dart';
 export 'package:cc_sdk_ui/src/core/config/theme/cc_status_colors.dart';
 export 'package:cc_sdk_ui/src/core/config/theme/cc_surface_theme.dart';

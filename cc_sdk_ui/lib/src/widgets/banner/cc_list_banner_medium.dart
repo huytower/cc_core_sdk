@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:cc_sdk_ui/src/widgets/icon/cc_leading_icon.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/config/theme/cc_shadow_token.dart';
 import '../../core/config/tokens/cc_border_radius.dart';
 import '../../core/config/tokens/cc_typography_params.dart';
 import '../../core/extensions/cc_context_extension.dart';
@@ -106,13 +107,10 @@ class CcListBannerMedium extends StatelessWidget {
         color: scheme.onSurface.withValues(alpha: borderAlpha),
         width: 1,
       ),
-      boxShadow: [
-        BoxShadow(
-          color: scheme.onSurface.withValues(alpha: 0.08),
-          blurRadius: 16,
-          offset: const Offset(0, 6),
-        ),
-      ],
+      boxShadow: context.themedShadow(
+        const CcShadowToken(opacity: 0.08, blur: 16, offset: Offset(0, 6)),
+        color: scheme.onSurface,
+      ),
     );
   }
 

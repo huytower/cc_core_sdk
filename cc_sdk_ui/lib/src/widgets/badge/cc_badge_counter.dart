@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/config/theme/cc_shadow_token.dart';
 import '../../core/config/tokens/cc_typography_params.dart';
 import '../../core/extensions/cc_context_extension.dart';
 import '../../core/extensions/common/cc_responsive_extension.dart';
@@ -55,13 +56,10 @@ class CcBadgeCounter extends StatelessWidget {
                 width: borderWidth!,
               )
             : null,
-        boxShadow: [
-          BoxShadow(
-            color: scheme.shadow.withValues(alpha: 0.2),
-            blurRadius: 3,
-            offset: const Offset(0, 1),
-          ),
-        ],
+        boxShadow: context.themedShadow(
+          const CcShadowToken(opacity: 0.2, blur: 3, offset: Offset(0, 1)),
+          color: scheme.shadow,
+        ),
       ),
       child: CcText(
         count.toString(),
