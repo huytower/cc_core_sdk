@@ -52,7 +52,7 @@ class CcFeedbackTag extends StatelessWidget {
                     : CcTypographyParams.medium,
               ),
             ),
-            const CcSpaceXS(),
+            const CcSpaceSM(),
             CcPackIcon(
               selected ? Icons.close_rounded : Icons.add_rounded,
               size: context.respIconSize(baseSize: 16),

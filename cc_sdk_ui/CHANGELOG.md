@@ -14,6 +14,12 @@
   and wraps a long label to a second line instead of cutting it.
   `CcSettingsGroup` does the same for its badge and chevron.
 
+- The same room between an icon and its text in the banners, chips, section
+  header, date picker, name field and submit button. `CcSettingsTile` gives its
+  texts all the width left of the value and chevron, which sit on the right
+  edge. The glass bar's selected destination has no tint by default
+  (`selectedBackgroundColor` adds one) and a bold label as wide as its text.
+
 ### Added
 
 - `CcGlassSurface`: a frosted panel — the content behind it blurred, a gradient

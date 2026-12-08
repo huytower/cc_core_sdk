@@ -30,7 +30,7 @@ class CcSectionHeader extends StatelessWidget {
                 color: scheme.onSurface,
               ),
             ),
-            const CcSpaceXS(),
+            const CcSpaceSM(),
             CcIconToken(icon, size: 20, color: scheme.primary),
           ],
         ),

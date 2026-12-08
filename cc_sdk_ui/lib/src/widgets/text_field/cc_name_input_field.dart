@@ -153,7 +153,7 @@ class CcNameInputField extends StatelessWidget {
                           size: context.respIconSize(baseSize: 14),
                           color: context.ccColorScheme.tertiary,
                         ),
-                        const CcSpaceXS(),
+                        const CcSpaceSM(),
                         CcText(
                           maxLengthWarningText!,
                           textStyle: context.ccTextTheme.labelSmall?.copyWith(

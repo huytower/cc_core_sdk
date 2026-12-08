@@ -138,7 +138,7 @@ class CcListBannerMedium extends StatelessWidget {
                 color: color,
               ),
             ),
-            const CcSpaceXS(),
+            const CcSpaceSM(),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +202,7 @@ class CcListBannerMedium extends StatelessWidget {
               descriptionIconColor ??
               context.ccColorScheme.primary.withValues(alpha: 0.6),
         ),
-        const CcSpaceXS(),
+        const CcSpaceSM(),
         Expanded(child: text),
       ],
     );

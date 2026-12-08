@@ -62,7 +62,7 @@ class CcSettingsTile extends StatelessWidget {
                 // The label and the value are two different readings: keep
                 // them apart even when the label runs the whole way.
                 const CcSpaceSM(),
-                Flexible(child: _buildTrailing(context)),
+                _buildTrailing(context),
               ],
             ),
           ),
@@ -71,6 +71,10 @@ class CcSettingsTile extends StatelessWidget {
       ],
     );
   }
+
+  /// The widest a [trailingLabel] gets, so a long value never squeezes the
+  /// label out.
+  static const double _maxValueWidth = 120;
 
   Widget _buildIcon(BuildContext context) {
     return Container(
@@ -106,7 +110,7 @@ class CcSettingsTile extends StatelessWidget {
             textStyle: style?.copyWith(
               color: scheme.onSurfaceVariant.withAlpha(70),
             ),
-            maxLines: 2,
+            maxLines: 3,
           ),
         ],
       ],
@@ -121,7 +125,10 @@ class CcSettingsTile extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (trailingLabel != null) ...[
-          Flexible(
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: context.respDim(_maxValueWidth),
+            ),
             child: CcText(
               trailingLabel!,
               textStyle: context.ccTextTheme.bodySmall?.copyWith(

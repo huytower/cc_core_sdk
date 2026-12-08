@@ -143,7 +143,7 @@ class CcSubmitButton extends StatelessWidget {
             size: context.respIconSize(baseSize: leadingIconSize),
             color: foreground,
           ),
-          const CcSpaceXS(),
+          const CcSpaceSM(),
         ],
         Flexible(
           child: FittedBox(

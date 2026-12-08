@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/config/theme/cc_motion_theme.dart';
+import '../../../core/config/tokens/cc_typography_params.dart';
 import '../../../core/extensions/cc_context_extension.dart';
 import '../../../core/extensions/common/cc_responsive_extension.dart';
 import '../../glass/cc_glass_surface.dart';
@@ -103,11 +104,11 @@ class CcGlassNavigationBar extends StatelessWidget {
                     hasLabel: hasOpen,
                     selectedColor: selectedColor ?? scheme.primary,
                     unselectedColor: unselectedColor ?? scheme.onSurfaceVariant,
-                    selectedBackgroundColor:
-                        selectedBackgroundColor ??
-                        scheme.primary.withValues(alpha: 0.16),
+                    selectedBackgroundColor: selectedBackgroundColor,
                     iconSize: context.respIconSize(baseSize: 26),
-                    labelStyle: context.ccTextTheme.labelMedium!,
+                    labelStyle: context.ccTextTheme.labelLarge!.copyWith(
+                      fontWeight: CcTypographyParams.bold,
+                    ),
                     duration: motion.medium,
                     curve: motion.curve,
                     onTap: () => _handleTap(i),

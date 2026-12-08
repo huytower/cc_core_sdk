@@ -88,7 +88,7 @@ class CcHeroBannerCard extends StatelessWidget {
               color: scheme.onPrimary.withValues(alpha: 0.8),
               size: context.respIconSize(baseSize: 18),
             ),
-            const CcSpaceXS(),
+            const CcSpaceSM(),
             CcText(
               formattedValue,
               textStyle: context.ccTextTheme.headlineMedium?.copyWith(

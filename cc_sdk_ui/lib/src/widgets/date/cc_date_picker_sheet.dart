@@ -156,7 +156,7 @@ class _CcDatePickerSheetState extends State<CcDatePickerSheet> {
                       fontWeight: CcTypographyParams.bold,
                     ),
                   ),
-                  const CcSpaceXS(),
+                  const CcSpaceSM(),
                   CcPackIcon(
                     _hasYearPickerOpen
                         ? Icons.arrow_drop_up_rounded

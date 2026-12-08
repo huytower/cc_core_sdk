@@ -69,13 +69,13 @@ class CcCategoryChip extends StatelessWidget {
                 color: iconColor,
               ),
             ),
-            SizedBox(width: context.respDim(6)),
+            const CcSpaceSM(),
             CcPackIcon(
               iconDataFromCode(iconCode, fontFamily: iconFamily),
               size: context.respIconSize(baseSize: 14),
               color: iconColor,
             ),
-            const CcSpaceXS(),
+            const CcSpaceSM(),
             CcText(
               label,
               textStyle: context.ccTextTheme.labelMedium?.copyWith(

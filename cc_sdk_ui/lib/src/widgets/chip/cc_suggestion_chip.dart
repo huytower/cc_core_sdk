@@ -60,7 +60,7 @@ class CcSuggestionChip extends StatelessWidget {
               size: context.respIconSize(baseSize: 16),
               color: context.ccColorScheme.onPrimary,
             ),
-            const CcSpaceXS(),
+            const CcSpaceSM(),
             Expanded(
               child: CcText(
                 label,

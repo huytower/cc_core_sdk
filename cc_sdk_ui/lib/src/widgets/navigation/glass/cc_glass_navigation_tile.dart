@@ -5,8 +5,9 @@ import '../cc_curved_navigation_item.dart';
 import '../curved/cc_curved_badge.dart';
 
 /// One destination of [CcGlassNavigationBar]. It has exactly two looks: the
-/// selected one is a tinted stadium holding the icon and, with room for it,
-/// the label; every other one is the bare icon.
+/// selected one is its icon in the selected colour and, with room for it, a
+/// bold label; every other one is the bare icon. [selectedBackgroundColor]
+/// adds a tinted stadium behind the selected one.
 ///
 /// Internal: use [CcGlassNavigationBar].
 class CcGlassNavigationTile extends StatelessWidget {
@@ -17,7 +18,7 @@ class CcGlassNavigationTile extends StatelessWidget {
     required this.hasLabel,
     required this.selectedColor,
     required this.unselectedColor,
-    required this.selectedBackgroundColor,
+    this.selectedBackgroundColor,
     required this.iconSize,
     required this.labelStyle,
     required this.duration,
@@ -34,7 +35,7 @@ class CcGlassNavigationTile extends StatelessWidget {
 
   final Color selectedColor;
   final Color unselectedColor;
-  final Color selectedBackgroundColor;
+  final Color? selectedBackgroundColor;
   final double iconSize;
   final TextStyle labelStyle;
   final Duration duration;
@@ -44,8 +45,9 @@ class CcGlassNavigationTile extends StatelessWidget {
   /// The tap target, and the tile's width with no label.
   static const double tileSize = 56;
 
-  /// How much wider the selected tile gets for its label.
-  static const double labelRoom = 72;
+  /// The widest a label gets before it is cut: with it, three destinations
+  /// still fit a 320 dp window.
+  static const double maxLabelWidth = 104;
 
   @override
   Widget build(BuildContext context) {
@@ -59,16 +61,15 @@ class CcGlassNavigationTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         customBorder: const StadiumBorder(),
-        child: AnimatedContainer(
-          duration: duration,
-          curve: curve,
+        child: Container(
           height: tileSize,
-          width: hasRoom ? tileSize + labelRoom : tileSize,
+          constraints: const BoxConstraints(minWidth: tileSize),
           decoration: ShapeDecoration(
             shape: const StadiumBorder(),
-            color: hasSelected ? selectedBackgroundColor : Colors.transparent,
+            color: hasSelected ? selectedBackgroundColor : null,
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               CcCurvedBadge(
@@ -79,24 +80,32 @@ class CcGlassNavigationTile extends StatelessWidget {
                 borderColor: Colors.transparent,
                 child: _buildIcon(color),
               ),
-              ClipRect(
-                child: AnimatedContainer(
-                  duration: duration,
-                  curve: curve,
-                  width: hasRoom ? labelRoom : 0,
-                  alignment: Alignment.centerLeft,
-                  padding: const EdgeInsets.only(left: 6),
-                  child: Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    softWrap: false,
-                    style: labelStyle.copyWith(color: color),
-                  ),
-                ),
+              // As wide as the text itself, so a longer language or a heavier
+              // weight is not cut by a fixed box.
+              AnimatedSize(
+                duration: duration,
+                curve: curve,
+                alignment: Alignment.centerLeft,
+                child: hasRoom ? _buildLabel(color) : const SizedBox.shrink(),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLabel(Color color) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 8, right: 4),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: maxLabelWidth),
+        child: Text(
+          item.label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          softWrap: false,
+          style: labelStyle.copyWith(color: color),
         ),
       ),
     );
