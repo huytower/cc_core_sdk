@@ -131,7 +131,7 @@ class _CcDatePickerSheetState extends State<CcDatePickerSheet> {
           IconButton(
             onPressed: _canGoPrevious ? () => _shiftMonth(-1) : null,
             tooltip: localizations.previousMonthTooltip,
-            icon: Icon(
+            icon: CcPackIcon(
               Icons.chevron_left_rounded,
               color: scheme.onSurface,
               size: arrowSize,
@@ -157,7 +157,7 @@ class _CcDatePickerSheetState extends State<CcDatePickerSheet> {
                     ),
                   ),
                   const CcSpaceXS(),
-                  Icon(
+                  CcPackIcon(
                     _hasYearPickerOpen
                         ? Icons.arrow_drop_up_rounded
                         : Icons.arrow_drop_down_rounded,
@@ -171,7 +171,7 @@ class _CcDatePickerSheetState extends State<CcDatePickerSheet> {
           IconButton(
             onPressed: _canGoNext ? () => _shiftMonth(1) : null,
             tooltip: localizations.nextMonthTooltip,
-            icon: Icon(
+            icon: CcPackIcon(
               Icons.chevron_right_rounded,
               color: scheme.onSurface,
               size: arrowSize,

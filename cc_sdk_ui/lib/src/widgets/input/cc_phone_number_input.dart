@@ -122,7 +122,7 @@ class CcPhoneNumberInput extends StatelessWidget {
                           ? CcIconButton.bouncing(
                               width: context.respDim(20),
                               height: context.respDim(20),
-                              icon: Icon(
+                              icon: CcPackIcon(
                                 Icons.close_rounded,
                                 color: context.ccColorScheme.onSurfaceVariant
                                     .withAlpha(120),

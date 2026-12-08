@@ -26,7 +26,7 @@ class CcErrorPage extends StatelessWidget {
     ),
     body: CcColCenter(
       children: [
-        Icon(
+        CcPackIcon(
           Icons.error_outline,
           size: context.respIconSize(baseSize: 80.0),
           color: context.ccColorScheme.error,

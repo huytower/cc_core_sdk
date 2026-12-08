@@ -130,6 +130,6 @@ class CcBaseDialog extends StatelessWidget {
       CcDialogStatus.SUCCESS => (Icons.check_circle, colors.success),
       CcDialogStatus.WARNING => (Icons.warning_outlined, colors.warning),
     };
-    return Icon(icon, size: context.respIconSize(), color: color);
+    return CcPackIcon(icon, size: context.respIconSize(), color: color);
   }
 }

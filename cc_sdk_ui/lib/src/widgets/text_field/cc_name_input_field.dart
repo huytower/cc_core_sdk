@@ -109,7 +109,7 @@ class CcNameInputField extends StatelessWidget {
                         ? CcIconButton.bouncing(
                             width: context.respDim(20),
                             height: context.respDim(20),
-                            icon: Icon(
+                            icon: CcPackIcon(
                               Icons.close_rounded,
                               color: context.ccColorScheme.onSurfaceVariant
                                   .withAlpha(120),
@@ -148,7 +148,7 @@ class CcNameInputField extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
+                        CcPackIcon(
                           Icons.warning_amber_rounded,
                           size: context.respIconSize(baseSize: 14),
                           color: context.ccColorScheme.tertiary,

@@ -237,7 +237,7 @@ class _FacebookIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Icon(
+    return CcPackIcon(
       Icons.facebook,
       color: CcBaseColors.white100,
       size: context.respDim(24),
@@ -250,7 +250,7 @@ class _AppleIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Icon(
+    return CcPackIcon(
       Icons.apple,
       color: CcBaseColors.white100,
       size: context.respDim(24),

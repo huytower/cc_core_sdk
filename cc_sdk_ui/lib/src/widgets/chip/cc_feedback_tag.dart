@@ -53,7 +53,7 @@ class CcFeedbackTag extends StatelessWidget {
               ),
             ),
             const CcSpaceXS(),
-            Icon(
+            CcPackIcon(
               selected ? Icons.close_rounded : Icons.add_rounded,
               size: context.respIconSize(baseSize: 16),
               color: selected ? activeColor : scheme.onSurfaceVariant,

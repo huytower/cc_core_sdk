@@ -127,7 +127,7 @@ class CcNumericKeypad extends StatelessWidget {
     return _buildKey(
       context,
       onTap: onDelete,
-      child: Icon(
+      child: CcPackIcon(
         Icons.backspace_outlined,
         color: context.ccColorScheme.onSurfaceVariant,
         size: context.respIconSize(baseSize: 18),

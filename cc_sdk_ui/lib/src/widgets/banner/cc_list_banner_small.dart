@@ -8,6 +8,7 @@ import '../../core/config/tokens/cc_typography_params.dart';
 import '../../core/extensions/cc_context_extension.dart';
 import '../../core/extensions/common/cc_responsive_extension.dart';
 import '../icon/cc_leading_icon.dart';
+import '../icon/cc_pack_icon.dart';
 import '../space/cc_space.dart';
 import '../text/cc_text.dart';
 
@@ -165,7 +166,7 @@ class CcListBannerSmall extends StatelessWidget {
         ? context.ccColorScheme.surface
         : context.ccColorScheme.onSurface;
 
-    return Icon(
+    return CcPackIcon(
       Icons.chevron_right,
       size: context.respIconSize(baseSize: 20),
       color: color.withValues(alpha: 0.3),

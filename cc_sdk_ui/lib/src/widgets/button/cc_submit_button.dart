@@ -138,7 +138,7 @@ class CcSubmitButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (leadingIcon != null) ...[
-          Icon(
+          CcPackIcon(
             leadingIcon,
             size: context.respIconSize(baseSize: leadingIconSize),
             color: foreground,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'cc_pack_icon.dart';
+
 class CcIcon extends StatelessWidget {
   final IconData icon;
   final double? size;
@@ -19,6 +21,6 @@ class CcIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
     alignment: align ?? Alignment.center,
-    child: Icon(icon, size: size, color: color),
+    child: CcPackIcon(icon, size: size, color: color),
   );
 }

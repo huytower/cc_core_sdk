@@ -126,7 +126,7 @@ class CcSettingsTile extends StatelessWidget {
           ),
         ],
         if (hasChevron)
-          Icon(
+          CcPackIcon(
             Icons.chevron_right_rounded,
             size: context.respIconSize(baseSize: 20),
             color: scheme.outline.withAlpha(50),

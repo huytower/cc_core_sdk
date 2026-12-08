@@ -9,6 +9,7 @@ import '../../core/config/tokens/cc_typography_params.dart';
 import '../../core/extensions/cc_context_extension.dart';
 import '../../core/extensions/common/cc_responsive_extension.dart';
 import '../button/cc_icon_button.dart';
+import '../icon/cc_pack_icon.dart';
 import '../space/cc_space.dart';
 import '../text/cc_text.dart';
 
@@ -131,7 +132,7 @@ class CcListBannerMedium extends StatelessWidget {
               backgroundColor: hasDarkMode
                   ? context.ccColorScheme.onSurface
                   : context.ccColorScheme.surface,
-              icon: Icon(
+              icon: CcPackIcon(
                 leadingIcon,
                 size: context.respIconSize(baseSize: 22),
                 color: color,
@@ -155,7 +156,7 @@ class CcListBannerMedium extends StatelessWidget {
               const CcSpaceXS(),
               CcIconButton.bouncing(
                 onTap: onSuffixTap ?? () {},
-                icon: Icon(
+                icon: CcPackIcon(
                   suffixIcon ?? Icons.chevron_right,
                   size: context.respIconSize(baseSize: 20),
                   color: context.ccColorScheme.onSurface.withValues(alpha: 0.3),
@@ -194,7 +195,7 @@ class CcListBannerMedium extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
+        CcPackIcon(
           descriptionIcon,
           size: context.respIconSize(baseSize: 14),
           color:

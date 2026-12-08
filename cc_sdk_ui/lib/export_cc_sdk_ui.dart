@@ -3,6 +3,7 @@
 // capability interfaces).
 // Core Config, Enums & Tokens
 // Themable design tokens (ThemeExtensions; each falls back to .standard)
+export 'package:cc_sdk_ui/src/core/config/theme/cc_icon_pack.dart';
 export 'package:cc_sdk_ui/src/core/config/theme/cc_motion_theme.dart';
 export 'package:cc_sdk_ui/src/core/config/theme/cc_shadow_token.dart';
 export 'package:cc_sdk_ui/src/core/config/theme/cc_shape_theme.dart';
@@ -101,6 +102,7 @@ export 'package:cc_sdk_ui/src/widgets/category/cc_category_group_section.dart';
 export 'package:cc_sdk_ui/src/widgets/chart/cc_progress_pie.dart';
 // Checkbox Widgets
 export 'package:cc_sdk_ui/src/widgets/checkbox/cc_check_box.dart';
+export 'package:cc_sdk_ui/src/widgets/checkbox/cc_pack_checkbox.dart';
 // Chip Widgets
 export 'package:cc_sdk_ui/src/widgets/chip/cc_feedback_tag.dart';
 export 'package:cc_sdk_ui/src/widgets/chip/cc_quick_value.dart';
@@ -146,6 +148,7 @@ export 'package:cc_sdk_ui/src/widgets/icon/cc_icon.dart';
 export 'package:cc_sdk_ui/src/widgets/icon/cc_icon_token.dart';
 export 'package:cc_sdk_ui/src/widgets/icon/cc_leading_icon.dart';
 export 'package:cc_sdk_ui/src/widgets/icon/cc_media_icon.dart';
+export 'package:cc_sdk_ui/src/widgets/icon/cc_pack_icon.dart';
 export 'package:cc_sdk_ui/src/widgets/icon/cc_speech_bubble_icon.dart';
 // InkWell Widgets (Consolidated)
 // Text Field Widgets

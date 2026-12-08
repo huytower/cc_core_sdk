@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../core/config/theme/cc_icon_pack.dart';
 import '../../core/config/tokens/cc_base_colors.dart';
 import '../../core/extensions/cc_context_extension.dart';
 import '../../core/extensions/common/cc_responsive_extension.dart';
 
+/// The speech bubble over the sign-in screens. A theme's [CcIconPack] can
+/// draw its own, asked for as [Icons.sms_rounded].
 class CcSpeechBubbleIcon extends StatelessWidget {
   const CcSpeechBubbleIcon({super.key, this.size, this.color});
 
@@ -15,10 +18,15 @@ class CcSpeechBubbleIcon extends StatelessWidget {
     final iconSize = size ?? context.respIconSize(baseSize: 64);
     final iconColor = color ?? context.ccColorScheme.primary;
 
+    final art = Theme.of(
+      context,
+    ).extension<CcIconPack>()?.builder(Icons.sms_rounded, iconSize, iconColor);
+
     return SizedBox(
       width: iconSize,
       height: iconSize,
-      child: CustomPaint(painter: _SpeechBubblePainter(color: iconColor)),
+      child:
+          art ?? CustomPaint(painter: _SpeechBubblePainter(color: iconColor)),
     );
   }
 }

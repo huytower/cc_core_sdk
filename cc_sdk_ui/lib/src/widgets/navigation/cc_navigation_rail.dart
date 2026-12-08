@@ -140,10 +140,10 @@ class CcNavigationRail extends StatelessWidget {
           NavigationRailDestination(
             icon: _withBadge(
               items[i].inactiveIconBuilder?.call(iconSize) ??
-                  Icon(items[i].inactiveIcon),
+                  CcPackIcon(items[i].inactiveIcon),
               items[i],
             ),
-            selectedIcon: _withBadge(Icon(items[i].activeIcon), items[i]),
+            selectedIcon: _withBadge(CcPackIcon(items[i].activeIcon), items[i]),
             label: _label(items[i].label, labelWidth),
           ),
       ],
@@ -252,7 +252,7 @@ class _PrimaryAction extends StatelessWidget {
     final foreground = selected ? activeIconColor : activeColor;
     final size = iconSize * 2;
     final icon = CcNavigationRail._withBadge(
-      Icon(
+      CcPackIcon(
         selected ? item.activeIcon : item.inactiveIcon,
         color: foreground,
         size: iconSize,

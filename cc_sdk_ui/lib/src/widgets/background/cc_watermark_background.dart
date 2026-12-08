@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/extensions/common/cc_responsive_extension.dart';
+import '../icon/cc_pack_icon.dart';
 
 /// Renders a slightly tinted background with a large, faded watermark icon
 /// spilling out of the bottom-right corner.
@@ -27,7 +28,7 @@ class CcWatermarkBackground extends StatelessWidget {
         Positioned(
           right: -context.respDim(20),
           bottom: -context.respDim(20),
-          child: Icon(
+          child: CcPackIcon(
             icon,
             size: context.respDim(120),
             color: activeColor.withValues(alpha: 0.1),

@@ -128,7 +128,7 @@ class CcSheetHeader extends StatelessWidget {
           color: scheme.shadow,
         ),
       ),
-      child: Icon(
+      child: CcPackIcon(
         icon,
         size: context.respIconSize(baseSize: iconSize),
         color: accent ?? CcSheetTheme.of(context).accent,

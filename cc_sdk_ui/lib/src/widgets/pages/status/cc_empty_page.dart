@@ -20,7 +20,7 @@ class CcEmptyPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            CcPackIcon(
               Icons.inbox_outlined,
               size: context.respIconSize(baseSize: 56.0),
               color: scheme.onSurfaceVariant.withValues(alpha: 0.4),

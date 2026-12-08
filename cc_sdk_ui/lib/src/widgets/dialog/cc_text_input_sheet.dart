@@ -104,7 +104,7 @@ class _CcTextInputSheetState extends State<CcTextInputSheet> {
             ? null
             : IconButton(
                 tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
-                icon: Icon(
+                icon: CcPackIcon(
                   Icons.clear_rounded,
                   color: scheme.onSurfaceVariant,
                   size: context.respIconSize(baseSize: 20),

@@ -2,8 +2,20 @@
 
 ## Unreleased
 
+- `CcPackIcon` hands a white glyph (one on a coloured fill) to the pack as well,
+  which decides how to draw it there, and every widget of the package draws
+  its icons, controls included, with `CcPackIcon`, so a style can redraw all
+  of them. `CcHeroBannerCard`'s value icon follows the pack.
+- `CcPackCheckbox`: a Material `Checkbox` that a pack redraws (its check box
+  artwork, same box and tap target); `CcCheckBox` follows the pack the same way.
+
 ### Added
 
+- `CcIconPack` (`ThemeExtension`) and `CcPackIcon`: a visual style can draw its
+  own artwork for Material glyphs, in the same box as the glyph. `CcIconToken`,
+  `CcSheetHeader`, `CcBaseDialog`, `CcListBannerMedium`, `CcLockOverlay`, the
+  empty and error pages and `CcSpeechBubbleIcon` read it. No visual change
+  when the app registers no pack.
 - Themable design tokens, so an app can offer several visual styles: four
   `ThemeExtension`s, each with a `standard` value equal to what the SDK used
   before (no visual change when the app registers none) and an `of(context)`

@@ -145,7 +145,10 @@ class CcFloatingActionButton extends StatelessWidget {
     final scheme = context.ccColorScheme;
     final effectiveIcon =
         icon ??
-        Icon(iconData ?? Icons.add, color: foregroundColor ?? scheme.surface);
+        CcPackIcon(
+          iconData ?? Icons.add,
+          color: foregroundColor ?? scheme.surface,
+        );
 
     final baseButton = DecoratedBox(
       decoration: BoxDecoration(

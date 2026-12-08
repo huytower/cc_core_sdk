@@ -83,7 +83,7 @@ class CcHeroBannerCard extends StatelessWidget {
         const CcSpaceXS(),
         Row(
           children: [
-            Icon(
+            CcPackIcon(
               valueIcon,
               color: scheme.onPrimary.withValues(alpha: 0.8),
               size: context.respIconSize(baseSize: 18),
@@ -115,7 +115,7 @@ class CcHeroBannerCard extends StatelessWidget {
   Widget _buildSwapAction(BuildContext context, ColorScheme scheme) {
     return CcIconButton.bouncing(
       onTap: onSwap!,
-      icon: Icon(
+      icon: CcPackIcon(
         Icons.swap_vert_rounded,
         color: scheme.onPrimary.withValues(alpha: 0.6),
         size: context.respIconSize(baseSize: 20),

@@ -103,7 +103,7 @@ class CcSettingsGroup extends StatelessWidget {
             AnimatedRotation(
               turns: collapsed ? 0 : 0.5,
               duration: CcMotionTheme.of(context).medium,
-              child: Icon(
+              child: CcPackIcon(
                 Icons.keyboard_arrow_down_rounded,
                 size: context.respIconSize(baseSize: 22),
                 color: scheme.onSurfaceVariant,

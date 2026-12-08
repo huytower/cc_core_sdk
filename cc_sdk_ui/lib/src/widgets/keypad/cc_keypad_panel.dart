@@ -155,13 +155,21 @@ class CcKeypadPanel<T> extends StatelessWidget {
           ),
         ),
         CcIconButton.bouncing(
-          icon: Icon(Icons.close_rounded, color: activeColor, size: iconSize),
+          icon: CcPackIcon(
+            Icons.close_rounded,
+            color: activeColor,
+            size: iconSize,
+          ),
           onTap: onClear,
           tooltip: labels.clear,
         ),
         if (onCopy != null)
           CcIconButton.bouncing(
-            icon: Icon(Icons.copy_rounded, color: activeColor, size: iconSize),
+            icon: CcPackIcon(
+              Icons.copy_rounded,
+              color: activeColor,
+              size: iconSize,
+            ),
             onTap: onCopy!,
             tooltip: labels.copy,
           ),

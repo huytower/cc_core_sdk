@@ -94,7 +94,7 @@ class CcLockOverlay extends StatelessWidget {
           width: context.respDim(1.5),
         ),
       ),
-      child: Icon(
+      child: CcPackIcon(
         icon,
         size: context.respIconSize(baseSize: 16),
         color: scheme.onSurfaceVariant.withValues(alpha: 0.6),

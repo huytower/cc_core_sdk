@@ -33,7 +33,7 @@ class CcCopyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CcIconButton.bouncing(
-      icon: Icon(
+      icon: CcPackIcon(
         Icons.copy_rounded,
         size: context.respIconSize(baseSize: baseIconSize),
         color:

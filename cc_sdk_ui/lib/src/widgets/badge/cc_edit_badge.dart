@@ -33,7 +33,7 @@ class CcEditBadge extends StatelessWidget {
             color: scheme.shadow,
           ),
         ),
-        child: Icon(
+        child: CcPackIcon(
           icon,
           color: foregroundColor,
           size: context.respIconSize(baseSize: 14),

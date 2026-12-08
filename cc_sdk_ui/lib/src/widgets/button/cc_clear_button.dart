@@ -19,7 +19,7 @@ class CcClearButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CcIconButton.bouncing(
-      icon: Icon(
+      icon: CcPackIcon(
         Icons.close_rounded,
         size: context.respIconSize(baseSize: baseIconSize),
         color: color ?? context.ccColorScheme.onSurfaceVariant.withAlpha(80),

@@ -115,7 +115,7 @@ class CcCloseButton extends StatelessWidget {
         ),
         child:
             icon ??
-            Icon(
+            CcPackIcon(
               Icons.close,
               size: defaultIconSize,
               color: iconColor ?? context.ccColorScheme.onSurface,

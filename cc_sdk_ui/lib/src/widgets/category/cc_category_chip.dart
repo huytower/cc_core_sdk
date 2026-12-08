@@ -60,7 +60,7 @@ class CcCategoryChip extends StatelessWidget {
           children: [
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 150),
-              child: Icon(
+              child: CcPackIcon(
                 hasEnabled
                     ? Icons.check_box_rounded
                     : Icons.check_box_outline_blank_rounded,
@@ -70,7 +70,7 @@ class CcCategoryChip extends StatelessWidget {
               ),
             ),
             SizedBox(width: context.respDim(6)),
-            Icon(
+            CcPackIcon(
               iconDataFromCode(iconCode, fontFamily: iconFamily),
               size: context.respIconSize(baseSize: 14),
               color: iconColor,

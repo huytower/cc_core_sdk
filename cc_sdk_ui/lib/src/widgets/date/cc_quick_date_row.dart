@@ -79,7 +79,7 @@ class CcQuickDateRow extends StatelessWidget {
                 const CcSpaceSM(),
                 CcBouncing(
                   onTap: onCalendarTap,
-                  child: Icon(
+                  child: CcPackIcon(
                     Icons.calendar_month,
                     size: context.respIconSize(baseSize: 18),
                     color: scheme.outline,

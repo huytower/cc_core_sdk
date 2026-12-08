@@ -44,7 +44,7 @@ import 'package:flutter/material.dart';
 /// buildPullToRefresh(
 ///   onRefresh: _refresh,
 ///   icLoadingWidget: CircularProgressIndicator(),
-///   icCompleteWidget: Icon(Icons.check_circle),
+///   icCompleteWidget: CcPackIcon(Icons.check_circle),
 ///   child: ListView(...),
 /// )
 /// ```
@@ -72,7 +72,7 @@ mixin CcPullToRefreshMixin {
   /// Note: This widget uses a responsive extension method when context is available.
   /// For responsive sizing, pass a BuildContext to buildPullToRefresh.
   Widget get defaultCompleteWidget => Builder(
-    builder: (context) => Icon(
+    builder: (context) => CcPackIcon(
       Icons.check_circle,
       color: CcStatusColors.of(context).success,
       size: 24,

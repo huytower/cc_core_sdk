@@ -70,7 +70,7 @@ class _CcRatingPillState extends State<CcRatingPill> {
               if (i > 1) const CcSpaceXS(),
               CcIconButton.bouncing(
                 onTap: () => _select(i),
-                icon: Icon(
+                icon: CcPackIcon(
                   i <= _selectedRating
                       ? Icons.star_rounded
                       : Icons.star_border_rounded,

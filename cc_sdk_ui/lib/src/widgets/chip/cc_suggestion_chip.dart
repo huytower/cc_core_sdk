@@ -4,6 +4,7 @@ import '../../core/config/tokens/cc_border_radius.dart';
 import '../../core/extensions/cc_context_extension.dart';
 import '../../core/extensions/common/cc_responsive_extension.dart';
 import '../button/cc_bouncing.dart';
+import '../icon/cc_pack_icon.dart';
 import '../space/cc_space.dart';
 import '../text/cc_text.dart';
 
@@ -54,7 +55,7 @@ class CcSuggestionChip extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
+            CcPackIcon(
               icon,
               size: context.respIconSize(baseSize: 16),
               color: context.ccColorScheme.onPrimary,
@@ -75,7 +76,7 @@ class CcSuggestionChip extends StatelessWidget {
                 onTap: onDismiss,
                 borderRadius: context.brXs,
                 useDebounce: true,
-                child: Icon(
+                child: CcPackIcon(
                   Icons.close,
                   size: context.respIconSize(baseSize: 16),
                   color: context.ccColorScheme.onPrimary,

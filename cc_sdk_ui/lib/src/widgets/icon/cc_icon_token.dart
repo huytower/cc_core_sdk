@@ -24,7 +24,7 @@ class CcIconToken extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Icon(
+    return CcPackIcon(
       icon,
       size: context.respIconSize(baseSize: size),
       color: color ?? context.ccColorScheme.primary,
