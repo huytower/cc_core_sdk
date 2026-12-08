@@ -6,8 +6,8 @@ import '../../../export_cc_sdk_ui.dart';
 
 /// Top-level app shell that picks its navigation from the window size:
 ///
-/// - below [railFrom] (phones, 7–11" tablets upright): a
-///   [CcCurvedNavigationBar] at the bottom;
+/// - below [railFrom] (phones, 7–11" tablets upright): a bottom bar, either
+///   [CcCurvedNavigationBar] or [CcGlassNavigationBar] by [style];
 /// - from [railFrom] up (tablets held sideways, a 13" iPad upright, desktop):
 ///   a [CcNavigationRail] beside the content, with labels from
 ///   [extendedRailFrom].
@@ -16,6 +16,13 @@ import '../../../export_cc_sdk_ui.dart';
 /// The content keeps its state when the window crosses [railFrom] (rotation,
 /// split screen), and is wrapped in [CcNavigationRailScope] so pages can
 /// square the edge that touches the rail.
+///
+/// With [CcNavigationBarStyle.glass] the bar floats over the page instead of
+/// sitting under it: the body runs to the bottom of the window
+/// ([Scaffold.extendBody]), which also means every page receives the bar's
+/// height as `MediaQuery.padding.bottom` and must leave that much room at its
+/// own bottom. A scroll towards the top of any page brings a swiped-away bar
+/// back.
 ///
 /// The bottom bar pads for the system bottom inset itself: a gesture indicator
 /// (inset up to [maxGestureInset]) only gets [gestureInsetCap], so the bar
@@ -54,7 +61,12 @@ class CcAdaptiveNavigationScaffold extends StatefulWidget {
     this.navigationBackgroundColor,
     this.systemBarBackgroundColor,
     this.barHeight,
-  });
+    this.style = CcNavigationBarStyle.curved,
+    this.glassController,
+  }) : assert(
+         style != CcNavigationBarStyle.glass || glassController != null,
+         'the glass style needs a glassController',
+       );
 
   /// Shared by the bottom bar and the rail.
   final List<CcCurvedNavigationItem> destinations;
@@ -95,12 +107,22 @@ class CcAdaptiveNavigationScaffold extends StatefulWidget {
   /// Bottom bar height; defaults to the bar's own.
   final double? barHeight;
 
+  /// Which bottom bar to build. The rail is the same either way.
+  final CcNavigationBarStyle style;
+
+  /// Opens and closes [CcGlassNavigationBar]; required by
+  /// [CcNavigationBarStyle.glass] and unused by the other styles.
+  final CcGlassNavigationController? glassController;
+
   /// Bottom insets up to this size (dp) come from a gesture indicator (iOS
   /// home indicator, Android gesture pill); larger ones from a 3-button bar.
   static const double maxGestureInset = 34;
 
   /// Padding kept under the bar for a gesture indicator.
   static const double gestureInsetCap = 22;
+
+  /// Height of the glass pill when [barHeight] is not given.
+  static const double glassBarHeight = 64;
 
   /// The padding the bottom bar keeps for a system bottom inset of
   /// [systemInset] dp (see the class doc).
@@ -119,14 +141,20 @@ class _CcAdaptiveNavigationScaffoldState
   /// Keeps the page's state when the layout switches between bar and rail.
   final GlobalKey _contentKey = GlobalKey();
 
+  /// Scroll towards the top, in dp, that brings the glass bar back.
+  static const double _showOnScrollDelta = 4;
+
   @override
   Widget build(BuildContext context) {
     final windowClass = context.windowSizeClass;
     final hasRail =
         widget.hasNavigation && windowClass.hasAtLeast(widget.railFrom);
     final hasBottomBar = widget.hasNavigation && !hasRail;
+    final hasGlass = widget.style == CcNavigationBarStyle.glass;
 
     return Scaffold(
+      // The frosted bar blurs the page behind it, so the page runs under it.
+      extendBody: hasGlass,
       body: Row(
         children: [
           if (hasRail)
@@ -147,13 +175,16 @@ class _CcAdaptiveNavigationScaffoldState
           Expanded(
             child: CcNavigationRailScope(
               railVisible: hasRail,
-              child: KeyedSubtree(key: _contentKey, child: widget.body),
+              child: _watchScroll(
+                hasGlass && hasBottomBar,
+                KeyedSubtree(key: _contentKey, child: widget.body),
+              ),
             ),
           ),
         ],
       ),
       bottomNavigationBar: hasBottomBar
-          ? _wrap(_buildBottomBar(context))
+          ? _wrap(hasGlass ? _buildGlassBar() : _buildCurvedBar(context))
           : null,
     );
   }
@@ -161,7 +192,45 @@ class _CcAdaptiveNavigationScaffoldState
   Widget _wrap(Widget navigation) =>
       widget.navigationBuilder?.call(navigation) ?? navigation;
 
-  Widget _buildBottomBar(BuildContext context) {
+  /// Brings a swiped-away glass bar back as soon as the user scrolls a page
+  /// towards its top.
+  Widget _watchScroll(bool hasListener, Widget child) {
+    if (!hasListener) return child;
+    return NotificationListener<ScrollUpdateNotification>(
+      onNotification: (notification) {
+        final delta = notification.scrollDelta ?? 0;
+        if (notification.metrics.axis == Axis.vertical &&
+            delta <= -_showOnScrollDelta) {
+          widget.glassController?.show();
+        }
+        return false;
+      },
+      child: child,
+    );
+  }
+
+  Widget _buildGlassBar() {
+    final systemInset = MediaQuery.paddingOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: CcAdaptiveNavigationScaffold.bottomPaddingFor(systemInset),
+      ),
+      child: CcGlassNavigationBar(
+        items: widget.destinations,
+        currentIndex: widget.currentIndex,
+        onTap: widget.onSelect,
+        controller: widget.glassController!,
+        barHeight:
+            widget.barHeight ?? CcAdaptiveNavigationScaffold.glassBarHeight,
+        selectedColor: widget.activeColor,
+        unselectedColor: widget.inactiveColor,
+        // The padding above already covers the system inset.
+        useSafeArea: false,
+      ),
+    );
+  }
+
+  Widget _buildCurvedBar(BuildContext context) {
     final systemInset = MediaQuery.paddingOf(context).bottom;
     final background =
         widget.systemBarBackgroundColor ??

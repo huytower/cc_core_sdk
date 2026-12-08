@@ -99,6 +99,9 @@ class CcSettingsGroup extends StatelessWidget {
               ],
             ),
           ),
+          // A style's artwork fills its icon box, so the chevron needs the gap
+          // written here to read as a gap next to the badge.
+          if (onToggle != null) const CcSpaceXS(),
           if (onToggle != null)
             AnimatedRotation(
               turns: collapsed ? 0 : 0.5,

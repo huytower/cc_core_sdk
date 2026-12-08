@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../core/config/theme/cc_motion_theme.dart';
+import '../../../core/extensions/cc_context_extension.dart';
+import '../../../core/extensions/common/cc_responsive_extension.dart';
+import '../../glass/cc_glass_surface.dart';
+import '../cc_curved_navigation_item.dart';
+import 'cc_glass_navigation_controller.dart';
+import 'cc_glass_navigation_tile.dart';
+
+/// A floating frosted bar that holds its destinations on a single pill.
+///
+/// It has two widths, which [controller] decides: collapsed to the selected
+/// item alone, or open with every item. A tap on the selected item opens it
+/// for good; a swipe down takes it off screen and a swipe up brings it back.
+/// Each item has exactly two looks — see [CcGlassNavigationTile].
+///
+/// Give it to [CcAdaptiveNavigationScaffold] through
+/// `style: CcNavigationBarStyle.glass` rather than building it directly.
+///
+/// ```dart
+/// CcGlassNavigationBar(
+///   items: items,
+///   currentIndex: index,
+///   controller: barController,
+///   onTap: (i) => setState(() => index = i),
+/// )
+/// ```
+class CcGlassNavigationBar extends StatelessWidget {
+  const CcGlassNavigationBar({
+    super.key,
+    required this.items,
+    required this.currentIndex,
+    required this.onTap,
+    required this.controller,
+    this.barHeight = 64,
+    this.useSafeArea = true,
+    this.selectedColor,
+    this.unselectedColor,
+    this.selectedBackgroundColor,
+  }) : assert(items.length >= 2 && items.length <= 6, '2 to 6 items'),
+       assert(currentIndex >= 0 && currentIndex < items.length, 'index');
+
+  final List<CcCurvedNavigationItem> items;
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final CcGlassNavigationController controller;
+
+  /// Height of the pill itself; the safe-area inset is added under it.
+  final double barHeight;
+
+  final bool useSafeArea;
+  final Color? selectedColor;
+  final Color? unselectedColor;
+  final Color? selectedBackgroundColor;
+
+  /// Room left between the pill and the screen edges.
+  static const double _sideMargin = 16;
+
+  /// Extra fill the pill carries while it is collapsed, so a small puck reads
+  /// as the same glass as the wide bar.
+  static const double _collapsedDensity = 1.18;
+
+  /// How far down the pill slides when the user swipes it away, in multiples
+  /// of its own height.
+  static const double _hideOffset = 2;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => _buildBar(context),
+    );
+  }
+
+  Widget _buildBar(BuildContext context) {
+    final motion = CcMotionTheme.of(context);
+    final scheme = context.ccColorScheme;
+    final hasOpen = controller.hasExpanded;
+    final bottomInset = useSafeArea
+        ? (MediaQuery.maybePaddingOf(context)?.bottom ?? 0)
+        : 0.0;
+
+    final pill = CcGlassSurface(
+      borderRadius: BorderRadius.circular(barHeight / 2),
+      density: hasOpen ? 1 : _collapsedDensity,
+      child: AnimatedSize(
+        duration: motion.long,
+        curve: motion.curve,
+        alignment: Alignment.center,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: hasOpen ? 8 : 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < items.length; i++)
+                if (hasOpen || i == currentIndex)
+                  CcGlassNavigationTile(
+                    key: ValueKey(i),
+                    item: items[i],
+                    hasSelected: i == currentIndex,
+                    hasLabel: hasOpen,
+                    selectedColor: selectedColor ?? scheme.primary,
+                    unselectedColor: unselectedColor ?? scheme.onSurfaceVariant,
+                    selectedBackgroundColor:
+                        selectedBackgroundColor ??
+                        scheme.primary.withValues(alpha: 0.16),
+                    iconSize: context.respIconSize(baseSize: 26),
+                    labelStyle: context.ccTextTheme.labelMedium!,
+                    duration: motion.medium,
+                    curve: motion.curve,
+                    onTap: () => _handleTap(i),
+                  ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return GestureDetector(
+      // While the bar is away its strip stays sensitive, so a swipe up over
+      // the bottom of the screen brings it back; while it is on screen only
+      // the pill itself takes gestures, and the page keeps the room beside it.
+      behavior: controller.hasHidden
+          ? HitTestBehavior.opaque
+          : HitTestBehavior.deferToChild,
+      onVerticalDragEnd: _handleDrag,
+      child: AnimatedSlide(
+        duration: motion.long,
+        curve: motion.curve,
+        offset: Offset(0, controller.hasHidden ? _hideOffset : 0),
+        child: AnimatedOpacity(
+          duration: motion.medium,
+          opacity: controller.hasHidden ? 0 : 1,
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: _sideMargin,
+              right: _sideMargin,
+              bottom: bottomInset,
+            ),
+            child: SizedBox(
+              height: barHeight,
+              child: Align(alignment: Alignment.center, child: pill),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _handleTap(int index) {
+    HapticFeedback.selectionClick();
+    if (!controller.hasExpanded) {
+      controller.expand();
+      return;
+    }
+    onTap(index);
+  }
+
+  void _handleDrag(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    if (velocity > 0) {
+      controller.hide();
+    } else if (velocity < 0) {
+      controller.show();
+    }
+  }
+}

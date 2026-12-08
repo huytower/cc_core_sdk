@@ -59,7 +59,10 @@ class CcSettingsTile extends StatelessWidget {
                 _buildIcon(context),
                 const CcSpaceLG(),
                 Expanded(child: _buildTexts(context)),
-                _buildTrailing(context),
+                // The label and the value are two different readings: keep
+                // them apart even when the label runs the whole way.
+                const CcSpaceSM(),
+                Flexible(child: _buildTrailing(context)),
               ],
             ),
           ),
@@ -93,6 +96,8 @@ class CcSettingsTile extends StatelessWidget {
             fontWeight: FontWeight.w500,
             color: scheme.onSurface,
           ),
+          // A long label wraps rather than losing its end.
+          maxLines: 2,
         ),
         if (subtitle != null) ...[
           const CcSpaceXS(),
@@ -116,14 +121,19 @@ class CcSettingsTile extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (trailingLabel != null) ...[
-          const CcSpaceXS(),
-          CcText(
-            trailingLabel!,
-            textStyle: context.ccTextTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-              fontWeight: FontWeight.w500,
+          Flexible(
+            child: CcText(
+              trailingLabel!,
+              textStyle: context.ccTextTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+              maxLines: 1,
             ),
           ),
+          // A style's artwork fills its icon box, so the value needs the gap
+          // written here to read as a gap.
+          const CcSpaceXS(),
         ],
         if (hasChevron)
           CcPackIcon(

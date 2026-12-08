@@ -9,8 +9,24 @@
 - `CcPackCheckbox`: a Material `Checkbox` that a pack redraws (its check box
   artwork, same box and tap target); `CcCheckBox` follows the pack the same way.
 
+- `CcSettingsTile` keeps its value and its chevron clear of the label and of
+  each other (a style's artwork fills its icon box, where a glyph left air),
+  and wraps a long label to a second line instead of cutting it.
+  `CcSettingsGroup` does the same for its badge and chevron.
+
 ### Added
 
+- `CcGlassSurface`: a frosted panel — the content behind it blurred, a gradient
+  fill, a lit rim painted along its edge and a hairline outside it, so it reads
+  as glass on a light page as well as a dark one.
+- `CcGlassNavigationBar` + `CcGlassNavigationController`: a floating frosted
+  pill that collapses to the selected destination and opens on a tap, on a
+  swipe up, or for a moment when the app announces it (`reveal`); a swipe down
+  takes it off screen. Its destinations are the same `CcCurvedNavigationItem`,
+  and each has exactly two looks. `CcAdaptiveNavigationScaffold` builds it from
+  `style: CcNavigationBarStyle.glass` (the default stays the curved bar), lets
+  the page run under it (`Scaffold.extendBody`) and brings it back when the
+  page is scrolled towards its top.
 - `CcIconPack` (`ThemeExtension`) and `CcPackIcon`: a visual style can draw its
   own artwork for Material glyphs, in the same box as the glyph. `CcIconToken`,
   `CcSheetHeader`, `CcBaseDialog`, `CcListBannerMedium`, `CcLockOverlay`, the

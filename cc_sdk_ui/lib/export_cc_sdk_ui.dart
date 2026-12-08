@@ -142,6 +142,8 @@ export 'package:cc_sdk_ui/src/widgets/divider_line/cc_divider.dart';
 // Flex Widgets (Consolidated)
 export 'package:cc_sdk_ui/src/widgets/flex/cc_flex.dart';
 export 'package:cc_sdk_ui/src/widgets/flex/cc_responsive_flex.dart';
+// Label Widgets
+export 'package:cc_sdk_ui/src/widgets/glass/cc_glass_surface.dart';
 // Icon Widgets
 export 'package:cc_sdk_ui/src/widgets/icon/cc_clipboard_checklist_icon.dart';
 export 'package:cc_sdk_ui/src/widgets/icon/cc_icon.dart';
@@ -159,11 +161,11 @@ export 'package:cc_sdk_ui/src/widgets/input/cc_phone_number_input.dart';
 export 'package:cc_sdk_ui/src/widgets/keypad/cc_keypad_labels.dart';
 export 'package:cc_sdk_ui/src/widgets/keypad/cc_keypad_panel.dart';
 export 'package:cc_sdk_ui/src/widgets/keypad/cc_numeric_keypad.dart';
-// Label Widgets
 export 'package:cc_sdk_ui/src/widgets/label/cc_ticket_label.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/cc_adaptive_navigation_scaffold.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/cc_curved_navigation_bar.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/cc_curved_navigation_item.dart';
+export 'package:cc_sdk_ui/src/widgets/navigation/cc_navigation_bar_style.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/cc_navigation_rail.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/cc_navigation_rail_scope.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/curved/cc_curved_badge.dart';
@@ -171,6 +173,9 @@ export 'package:cc_sdk_ui/src/widgets/navigation/curved/cc_curved_bar_view.dart'
 export 'package:cc_sdk_ui/src/widgets/navigation/curved/cc_curved_bubble.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/curved/cc_curved_navigation_tile.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/curved/cc_curved_notch_painter.dart';
+export 'package:cc_sdk_ui/src/widgets/navigation/glass/cc_glass_navigation_bar.dart';
+export 'package:cc_sdk_ui/src/widgets/navigation/glass/cc_glass_navigation_controller.dart';
+export 'package:cc_sdk_ui/src/widgets/navigation/glass/cc_glass_navigation_tile.dart';
 export 'package:cc_sdk_ui/src/widgets/padding/cc_padding.dart';
 export 'package:cc_sdk_ui/src/widgets/padding/cc_symmetric_padding.dart';
 // Pages
