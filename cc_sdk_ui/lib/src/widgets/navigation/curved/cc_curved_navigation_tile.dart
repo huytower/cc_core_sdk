@@ -50,11 +50,13 @@ class CcCurvedNavigationTile extends StatelessWidget {
             badgeTextColor: item.badgeTextColor,
             badgeWidget: item.badgeWidget,
             borderColor: barBackgroundColor,
-            child: Icon(
-              item.inactiveIcon,
-              color: inactiveColor,
-              size: inactiveIconSize,
-            ),
+            child:
+                item.inactiveIconBuilder?.call(inactiveIconSize) ??
+                Icon(
+                  item.inactiveIcon,
+                  color: inactiveColor,
+                  size: inactiveIconSize,
+                ),
           ),
         ),
         // Unscaled, as in the original bar: the bar height is what scales.

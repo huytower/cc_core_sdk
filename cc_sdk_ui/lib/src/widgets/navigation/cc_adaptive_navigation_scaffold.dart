@@ -49,6 +49,7 @@ class CcAdaptiveNavigationScaffold extends StatefulWidget {
     this.activeColor,
     this.activeIconColor,
     this.inactiveColor,
+    this.inactiveLabelWeight,
     this.fabColor,
     this.navigationBackgroundColor,
     this.systemBarBackgroundColor,
@@ -81,6 +82,9 @@ class CcAdaptiveNavigationScaffold extends StatefulWidget {
   final Color? activeColor;
   final Color? activeIconColor;
   final Color? inactiveColor;
+
+  /// Unselected label weight of the bar and the rail; regular when null.
+  final FontWeight? inactiveLabelWeight;
   final Color? fabColor;
   final Color? navigationBackgroundColor;
 
@@ -137,6 +141,7 @@ class _CcAdaptiveNavigationScaffoldState
                 activeColor: widget.activeColor,
                 activeIconColor: widget.activeIconColor,
                 inactiveColor: widget.inactiveColor,
+                inactiveLabelWeight: widget.inactiveLabelWeight,
               ),
             ),
           Expanded(
@@ -179,6 +184,11 @@ class _CcAdaptiveNavigationScaffoldState
           inactiveColor: widget.inactiveColor,
           fabColor: widget.fabColor,
           barHeight: widget.barHeight,
+          inactiveTextStyle: widget.inactiveLabelWeight == null
+              ? null
+              : context.ccTextTheme.labelMedium?.copyWith(
+                  fontWeight: widget.inactiveLabelWeight,
+                ),
           // The padding above already covers the system inset.
           useSafeArea: false,
         ),

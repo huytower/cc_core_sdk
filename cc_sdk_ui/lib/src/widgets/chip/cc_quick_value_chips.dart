@@ -19,6 +19,7 @@ class CcQuickValueChips<T> extends StatelessWidget {
     required this.onSelected,
     required this.activeColor,
     this.padding,
+    this.labelWeight,
   });
 
   final List<CcQuickValue<T>> items;
@@ -29,6 +30,9 @@ class CcQuickValueChips<T> extends StatelessWidget {
 
   /// Padding of the scrolling row.
   final EdgeInsetsGeometry? padding;
+
+  /// Weight of the chip labels; semi-bold when null.
+  final FontWeight? labelWeight;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +76,7 @@ class CcQuickValueChips<T> extends StatelessWidget {
           item.label,
           textStyle: context.ccTextTheme.labelMedium?.copyWith(
             color: activeColor,
-            fontWeight: CcTypographyParams.semiBold,
+            fontWeight: labelWeight ?? CcTypographyParams.semiBold,
           ),
         ),
       ),

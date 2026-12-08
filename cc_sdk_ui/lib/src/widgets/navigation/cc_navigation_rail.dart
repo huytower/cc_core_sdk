@@ -27,6 +27,7 @@ class CcNavigationRail extends StatelessWidget {
     this.activeColor,
     this.activeIconColor,
     this.inactiveColor,
+    this.inactiveLabelWeight,
     this.useSafeArea = true,
   });
 
@@ -51,6 +52,9 @@ class CcNavigationRail extends StatelessWidget {
 
   /// Unselected icon and label color.
   final Color? inactiveColor;
+
+  /// Unselected label weight; regular when null.
+  final FontWeight? inactiveLabelWeight;
 
   /// Pads for the leading system insets (status bar, landscape notch).
   final bool useSafeArea;
@@ -110,7 +114,7 @@ class CcNavigationRail extends StatelessWidget {
       ),
       unselectedLabelTextStyle: labelStyle?.copyWith(
         color: inactive,
-        fontWeight: CcTypographyParams.regular,
+        fontWeight: inactiveLabelWeight ?? CcTypographyParams.regular,
       ),
       leading: primaryIndex == null
           ? null
@@ -134,7 +138,11 @@ class CcNavigationRail extends StatelessWidget {
       destinations: [
         for (final i in destinationIndexes)
           NavigationRailDestination(
-            icon: _withBadge(Icon(items[i].inactiveIcon), items[i]),
+            icon: _withBadge(
+              items[i].inactiveIconBuilder?.call(iconSize) ??
+                  Icon(items[i].inactiveIcon),
+              items[i],
+            ),
             selectedIcon: _withBadge(Icon(items[i].activeIcon), items[i]),
             label: _label(items[i].label, labelWidth),
           ),

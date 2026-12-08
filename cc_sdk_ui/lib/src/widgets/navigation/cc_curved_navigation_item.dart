@@ -19,6 +19,7 @@ class CcCurvedNavigationItem {
     this.badgeColor,
     this.badgeTextColor,
     this.badgeWidget,
+    this.inactiveIconBuilder,
   });
 
   /// Icon to show when item is inactive
@@ -41,4 +42,9 @@ class CcCurvedNavigationItem {
 
   /// Optional custom badge widget (overrides text-based badge)
   final Widget? badgeWidget;
+
+  /// Draws the unselected icon instead of [inactiveIcon] (a picture or a
+  /// multi-colour icon), sized for [size]. The selected item keeps
+  /// [activeIcon].
+  final Widget Function(double size)? inactiveIconBuilder;
 }
