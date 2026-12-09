@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `CcSettingsTile`: a short trailing value sits right beside the chevron (it was left-aligned in a 120 dp box).
 - `CcGlassNavigationController.revealHold` defaults to 3 seconds (was 2); the selected item's label of
   `CcGlassNavigationBar` carries a soft 30% shadow.
 - `CcSideSafeArea.hasBottomPadding`: with `padVertical`, false leaves the bottom unpadded, for a page that runs

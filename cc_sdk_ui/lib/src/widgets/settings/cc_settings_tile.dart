@@ -129,13 +129,18 @@ class CcSettingsTile extends StatelessWidget {
             constraints: BoxConstraints(
               maxWidth: context.respDim(_maxValueWidth),
             ),
-            child: CcText(
+            // Plain Text: CcText fills the whole box with an Align, which
+            // would leave a short value at the box's start, away from the
+            // chevron.
+            child: Text(
               trailingLabel!,
-              textStyle: context.ccTextTheme.bodySmall?.copyWith(
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: context.ccTextTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
               ),
-              maxLines: 1,
             ),
           ),
           // A style's artwork fills its icon box, so the value needs the gap

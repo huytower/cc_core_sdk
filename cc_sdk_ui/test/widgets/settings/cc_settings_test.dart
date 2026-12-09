@@ -33,24 +33,44 @@ void main() {
     expect(taps, 1);
   });
 
-  testWidgets('tile: the chevron sits on the right edge, with or without value', (
+  testWidgets(
+    'tile: the chevron sits on the right edge, with or without value',
+    (tester) async {
+      for (final value in [null, 'VND']) {
+        await _pump(
+          tester,
+          CcSettingsTile(
+            icon: Icons.info,
+            label: 'More',
+            subtitle: 'Tutorial, terms, privacy policy and rating of the app',
+            trailingLabel: value,
+          ),
+        );
+        final tile = tester.getRect(find.byType(CcSettingsTile));
+        final chevron = tester.getRect(
+          find.byIcon(Icons.chevron_right_rounded),
+        );
+        // Only the tile's own padding is left to the right of the chevron.
+        expect(tile.right - chevron.right, lessThan(32), reason: '$value');
+      }
+    },
+  );
+
+  testWidgets('tile: a short value sits right beside the chevron', (
     tester,
   ) async {
-    for (final value in [null, 'VND']) {
-      await _pump(
-        tester,
-        CcSettingsTile(
-          icon: Icons.info,
-          label: 'More',
-          subtitle: 'Tutorial, terms, privacy policy and rating of the app',
-          trailingLabel: value,
-        ),
-      );
-      final tile = tester.getRect(find.byType(CcSettingsTile));
-      final chevron = tester.getRect(find.byIcon(Icons.chevron_right_rounded));
-      // Only the tile's own padding is left to the right of the chevron.
-      expect(tile.right - chevron.right, lessThan(32), reason: '$value');
-    }
+    await _pump(
+      tester,
+      const CcSettingsTile(
+        icon: Icons.info,
+        label: 'Birth year',
+        subtitle: 'Used to suggest appropriate categories',
+        trailingLabel: '2001',
+      ),
+    );
+    final value = tester.getRect(find.text('2001'));
+    final chevron = tester.getRect(find.byIcon(Icons.chevron_right_rounded));
+    expect(chevron.left - value.right, lessThan(12));
   });
 
   testWidgets('tile: trailing widget replaces label and chevron', (
