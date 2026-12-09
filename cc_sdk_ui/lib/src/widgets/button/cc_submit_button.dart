@@ -29,6 +29,7 @@ class CcSubmitButton extends StatelessWidget {
     this.textStyle,
     this.leadingIcon,
     this.leadingIconSize = 20,
+    this.leading,
     this.gradient,
     this.gradientForegroundColor,
   });
@@ -58,6 +59,11 @@ class CcSubmitButton extends StatelessWidget {
 
   /// Base size for [leadingIcon], scaled with `context.respIconSize`.
   final double leadingIconSize;
+
+  /// Replaces [leadingIcon] with a widget of the caller's own, for an icon the
+  /// glyph cannot say (a style's artwork in a chosen colour). It gets the same
+  /// shadow.
+  final Widget? leading;
 
   /// Fill painted instead of [activeColor] while the button is enabled.
   final Gradient? gradient;
@@ -124,6 +130,23 @@ class CcSubmitButton extends StatelessWidget {
     );
   }
 
+  /// The icon sits on a soft shadow: a style that paints it in the button's own
+  /// colour (a coloured ball on a coloured fill) would otherwise melt into it.
+  Widget _buildLeadingIcon(BuildContext context, Color foreground) {
+    final size = context.respIconSize(baseSize: leadingIconSize);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: context.themedShadow(
+          const CcShadowToken(opacity: 0.3, blur: 8, offset: Offset(0, 2)),
+          color: context.ccColorScheme.shadow,
+        ),
+      ),
+      child:
+          leading ?? CcPackIcon(leadingIcon, size: size, color: foreground),
+    );
+  }
+
   /// `[leadingIcon] [text]`. Only the text scales down (a narrow
   /// [widthFactor] or a long translation); the icon keeps its size. Plain
   /// [Text] because `CcText` wraps its content in an [Align], which fights the
@@ -137,12 +160,8 @@ class CcSubmitButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (leadingIcon != null) ...[
-          CcPackIcon(
-            leadingIcon,
-            size: context.respIconSize(baseSize: leadingIconSize),
-            color: foreground,
-          ),
+        if (leadingIcon != null || leading != null) ...[
+          _buildLeadingIcon(context, foreground),
           const CcSpaceSM(),
         ],
         Flexible(

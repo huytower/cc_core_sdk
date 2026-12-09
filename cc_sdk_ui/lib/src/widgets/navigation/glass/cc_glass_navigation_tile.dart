@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/extensions/cc_context_extension.dart';
 import '../../icon/cc_pack_icon.dart';
 import '../cc_curved_navigation_item.dart';
 import '../curved/cc_curved_badge.dart';
@@ -86,7 +87,9 @@ class CcGlassNavigationTile extends StatelessWidget {
                 duration: duration,
                 curve: curve,
                 alignment: Alignment.centerLeft,
-                child: hasRoom ? _buildLabel(color) : const SizedBox.shrink(),
+                child: hasRoom
+                    ? _buildLabel(context, color)
+                    : const SizedBox.shrink(),
               ),
             ],
           ),
@@ -95,7 +98,8 @@ class CcGlassNavigationTile extends StatelessWidget {
     );
   }
 
-  Widget _buildLabel(Color color) {
+  /// The label stands out of the bar on a soft shadow of its own.
+  Widget _buildLabel(BuildContext context, Color color) {
     return Padding(
       padding: const EdgeInsets.only(left: 8, right: 4),
       child: ConstrainedBox(
@@ -105,7 +109,16 @@ class CcGlassNavigationTile extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           softWrap: false,
-          style: labelStyle.copyWith(color: color),
+          style: labelStyle.copyWith(
+            color: color,
+            shadows: [
+              Shadow(
+                color: context.ccColorScheme.shadow.withValues(alpha: 0.3),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
         ),
       ),
     );

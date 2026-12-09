@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `CcGlassNavigationController.revealHold` defaults to 3 seconds (was 2); the selected item's label of
+  `CcGlassNavigationBar` carries a soft 30% shadow.
+- `CcSideSafeArea.hasBottomPadding`: with `padVertical`, false leaves the bottom unpadded, for a page that runs
+  under a floating bar.
+- `CcTextField` with `maxLines` above 1 starts one line high and grows with its text (the height is its
+  minimum), instead of clipping the wrapped lines.
+- `CcSubmitButton.leading`: a widget of the caller's own in place of `leadingIcon`; the icon sits on a soft shadow
+  so it does not melt into the button's fill.
 - `CcPackIcon` hands a white glyph (one on a coloured fill) to the pack as well,
   which decides how to draw it there, and every widget of the package draws
   its icons, controls included, with `CcPackIcon`, so a style can redraw all

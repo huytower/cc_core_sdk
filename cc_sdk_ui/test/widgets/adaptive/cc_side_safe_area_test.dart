@@ -99,4 +99,34 @@ void main() {
     expect(tester.getSize(find.byKey(const Key('outer'))).width, 400);
     expect(tester.getSize(find.byKey(_card)).width, 300);
   });
+
+  testWidgets('hasBottomPadding: false leaves the bottom edge unpadded', (
+    tester,
+  ) async {
+    Future<double> bottomOf({required bool hasBottomPadding}) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(400, 800),
+              padding: EdgeInsets.only(bottom: 80),
+            ),
+            child: CcSideSafeArea(
+              padVertical: true,
+              hasBottomPadding: hasBottomPadding,
+              child: const SizedBox.expand(key: _card),
+            ),
+          ),
+        ),
+      );
+      return tester.getBottomLeft(find.byKey(_card)).dy;
+    }
+
+    expect(await bottomOf(hasBottomPadding: true), 720);
+    expect(await bottomOf(hasBottomPadding: false), 800);
+  });
 }

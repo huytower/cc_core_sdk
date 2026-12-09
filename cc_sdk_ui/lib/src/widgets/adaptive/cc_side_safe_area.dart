@@ -20,6 +20,7 @@ class CcSideSafeArea extends StatelessWidget {
     required this.child,
     this.bleedCoverEnd = false,
     this.padVertical = false,
+    this.hasBottomPadding = true,
   });
 
   final Widget child;
@@ -33,6 +34,12 @@ class CcSideSafeArea extends StatelessWidget {
 
   /// Also pads the top and bottom, like a plain `SafeArea`.
   final bool padVertical;
+
+  /// With [padVertical], false leaves the bottom unpadded: a page that runs
+  /// under a floating bar (the glass navigation bar) draws to the window's
+  /// bottom edge and adds the inset to its own scroll padding, so the bar
+  /// floats over content instead of over a blank band.
+  final bool hasBottomPadding;
 
   /// The trailing inset of a flip phone's cover screen: an inset on the right
   /// only (a notch in landscape also pads the left). 0 on every other window.
@@ -52,7 +59,7 @@ class CcSideSafeArea extends StatelessWidget {
     final coverEnd = bleedCoverEnd ? coverEndInsetOf(context) : 0.0;
     return SafeArea(
       top: padVertical,
-      bottom: padVertical,
+      bottom: padVertical && hasBottomPadding,
       right: coverEnd == 0,
       child: coverEnd == 0
           ? child

@@ -54,11 +54,16 @@ class CcTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveHeight = height ?? context.respDim(46);
+    // A multi-line field grows with its text; the height is its minimum.
+    final hasGrowingHeight = maxLines != 1;
     return Container(
       margin:
           margin ??
           EdgeInsets.only(bottom: context.respPadding(CcPaddingParams.PAGE_MD)),
-      height: effectiveHeight,
+      height: hasGrowingHeight ? null : effectiveHeight,
+      constraints: hasGrowingHeight
+          ? BoxConstraints(minHeight: effectiveHeight)
+          : null,
       decoration: BoxDecoration(
         color: color ?? context.ccColorScheme.surface,
         borderRadius: BorderRadius.circular(borderRadius),
@@ -73,13 +78,14 @@ class CcTextField extends StatelessWidget {
           color: context.ccColorScheme.shadow,
         ),
       ),
-      alignment: Alignment.center,
+      alignment: hasGrowingHeight ? null : Alignment.center,
       child: TextFormField(
         controller: controller,
         obscureText: obscureText,
         keyboardType: keyboardType,
         onChanged: onChanged,
         validator: validator,
+        minLines: 1,
         maxLines: maxLines,
         onTap: onTap,
         onFieldSubmitted: onSubmitted,

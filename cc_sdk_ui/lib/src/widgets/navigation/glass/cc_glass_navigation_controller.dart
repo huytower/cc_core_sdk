@@ -16,9 +16,7 @@ import 'package:flutter/foundation.dart';
 /// bar.reveal();
 /// ```
 class CcGlassNavigationController extends ChangeNotifier {
-  CcGlassNavigationController({
-    this.revealHold = const Duration(seconds: 2),
-  });
+  CcGlassNavigationController({this.revealHold = const Duration(seconds: 3)});
 
   /// How long [reveal] keeps the bar open before closing it again.
   final Duration revealHold;
