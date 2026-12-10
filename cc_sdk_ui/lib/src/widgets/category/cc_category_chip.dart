@@ -13,6 +13,10 @@ class CcCategoryChip extends StatelessWidget {
   final VoidCallback onTap;
   final Color? accentColor;
 
+  /// Draws the icon in place of the one [iconCode] names (see
+  /// `CcCategoryGroupItem.iconBuilder`).
+  final Widget Function(BuildContext context, Color color)? iconBuilder;
+
   const CcCategoryChip({
     super.key,
     required this.label,
@@ -21,6 +25,7 @@ class CcCategoryChip extends StatelessWidget {
     required this.hasEnabled,
     required this.onTap,
     this.accentColor,
+    this.iconBuilder,
   });
 
   @override
@@ -70,11 +75,12 @@ class CcCategoryChip extends StatelessWidget {
               ),
             ),
             const CcSpaceSM(),
-            CcPackIcon(
-              iconDataFromCode(iconCode, fontFamily: iconFamily),
-              size: context.respIconSize(baseSize: 14),
-              color: iconColor,
-            ),
+            iconBuilder?.call(context, iconColor) ??
+                CcPackIcon(
+                  iconDataFromCode(iconCode, fontFamily: iconFamily),
+                  size: context.respIconSize(baseSize: 14),
+                  color: iconColor,
+                ),
             const CcSpaceSM(),
             CcText(
               label,

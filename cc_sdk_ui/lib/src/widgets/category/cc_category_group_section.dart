@@ -59,6 +59,7 @@ class CcCategoryGroupSection extends StatelessWidget {
                     label: item.label,
                     iconCode: item.iconCode,
                     iconFamily: item.iconFamily,
+                    iconBuilder: item.iconBuilder,
                     hasEnabled: enabled,
                     onTap: () => onToggle(item),
                     accentColor: accentColor,
