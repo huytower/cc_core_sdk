@@ -5,6 +5,7 @@
 import 'package:cc_sdk_ui/src/widgets/navigation/cc_curved_navigation_item.dart';
 import 'package:cc_sdk_ui/src/widgets/navigation/curved/cc_curved_badge.dart';
 import 'package:flutter/material.dart';
+
 import '../../icon/cc_pack_icon.dart';
 
 /// One item of the curved bar: inactive icon (hidden while selected, as the

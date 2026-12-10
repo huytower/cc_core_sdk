@@ -1,6 +1,9 @@
 import 'package:cc_sdk_ui/export_cc_sdk_ui.dart';
 import 'package:flutter/material.dart';
 
+import 'cc_navigation_rail_badge.dart';
+import 'cc_navigation_rail_primary_action.dart';
+
 /// Side navigation for wide windows — the counterpart of
 /// [CcCurvedNavigationBar] on compact ones.
 ///
@@ -123,7 +126,7 @@ class CcNavigationRail extends StatelessWidget {
                 top: context.respPadding(CcPaddingParams.SPACE_SM),
                 bottom: context.respPadding(CcPaddingParams.SPACE_MD),
               ),
-              child: _PrimaryAction(
+              child: CcNavigationRailPrimaryAction(
                 item: items[primaryIndex!],
                 selected: currentIndex == primaryIndex,
                 extended: extended,
@@ -138,12 +141,15 @@ class CcNavigationRail extends StatelessWidget {
       destinations: [
         for (final i in destinationIndexes)
           NavigationRailDestination(
-            icon: _withBadge(
+            icon: CcNavigationRailBadge.wrap(
               items[i].inactiveIconBuilder?.call(iconSize) ??
                   CcPackIcon(items[i].inactiveIcon),
               items[i],
             ),
-            selectedIcon: _withBadge(CcPackIcon(items[i].activeIcon), items[i]),
+            selectedIcon: CcNavigationRailBadge.wrap(
+              CcPackIcon(items[i].activeIcon),
+              items[i],
+            ),
             label: _label(items[i].label, labelWidth),
           ),
       ],
@@ -194,135 +200,6 @@ class CcNavigationRail extends StatelessWidget {
         textAlign: TextAlign.center,
         overflow: TextOverflow.ellipsis,
       ),
-    );
-  }
-
-  static Widget _withBadge(Widget icon, CcCurvedNavigationItem item) {
-    final badgeWidget = item.badgeWidget;
-    if (badgeWidget != null) {
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          icon,
-          Positioned(top: -2, right: -2, child: badgeWidget),
-        ],
-      );
-    }
-    final badgeText = item.badgeText;
-    if (badgeText != null) {
-      return Badge(
-        label: Text(badgeText),
-        backgroundColor: item.badgeColor,
-        textColor: item.badgeTextColor,
-        child: icon,
-      );
-    }
-    return icon;
-  }
-}
-
-/// The rail's primary action: a round button (compact) or a pill with label
-/// (extended). Filled when its destination is open, tonal otherwise.
-class _PrimaryAction extends StatelessWidget {
-  const _PrimaryAction({
-    required this.item,
-    required this.selected,
-    required this.extended,
-    required this.activeColor,
-    required this.activeIconColor,
-    required this.inactiveColor,
-    required this.iconSize,
-    required this.labelWidth,
-    required this.onTap,
-  });
-
-  final CcCurvedNavigationItem item;
-  final bool selected;
-  final bool extended;
-  final Color activeColor;
-  final Color activeIconColor;
-  final Color inactiveColor;
-  final double iconSize;
-  final double labelWidth;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final fill = selected ? activeColor : activeColor.withAlpha(36);
-    final foreground = selected ? activeIconColor : activeColor;
-    final size = iconSize * 2;
-    final icon = CcNavigationRail._withBadge(
-      CcPackIcon(
-        selected ? item.activeIcon : item.inactiveIcon,
-        color: foreground,
-        size: iconSize,
-      ),
-      item,
-    );
-    final labelStyle = context.ccTextTheme.labelMedium?.copyWith(
-      color: selected ? activeColor : inactiveColor,
-      fontWeight: selected
-          ? CcTypographyParams.bold
-          : CcTypographyParams.regular,
-    );
-
-    final button = Material(
-      color: fill,
-      shape: extended ? const StadiumBorder() : const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          height: size,
-          width: extended ? CcNavigationRail.extendedRailWidth - 32 : size,
-          child: extended
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    icon,
-                    const CcSpaceSM(),
-                    Flexible(
-                      child: Text(
-                        item.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: labelStyle?.copyWith(color: foreground),
-                      ),
-                    ),
-                  ],
-                )
-              : Center(child: icon),
-        ),
-      ),
-    );
-
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: extended
-          ? button
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                button,
-                const CcSpaceXS(),
-                // The label is part of the tap target, like a destination.
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onTap,
-                  child: SizedBox(
-                    width: labelWidth,
-                    child: Text(
-                      item.label,
-                      maxLines: 2,
-                      textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                      style: labelStyle,
-                    ),
-                  ),
-                ),
-              ],
-            ),
     );
   }
 }
