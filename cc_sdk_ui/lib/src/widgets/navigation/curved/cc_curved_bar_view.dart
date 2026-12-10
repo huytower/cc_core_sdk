@@ -11,6 +11,7 @@ import 'package:cc_sdk_ui/src/widgets/navigation/curved/cc_curved_navigation_til
 import 'package:cc_sdk_ui/src/widgets/navigation/curved/cc_curved_notch_painter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../icon/cc_pack_icon.dart';
 
 /// Bottom bar with an animated curved notch and an elastic bubble that slides
