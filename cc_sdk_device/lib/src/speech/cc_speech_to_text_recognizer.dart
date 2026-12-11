@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cc_sdk/export_cc_sdk.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
@@ -36,7 +37,7 @@ class CcSpeechToTextRecognizer implements CcSpeechRecognizer {
     try {
       if (_initialized) return true;
       final ready = await _speech.initialize(
-        debugLogging: true,
+        debugLogging: kDebugMode,
         onStatus: (status) {
           'Status: $status'.Log(_tag);
           if (status == SpeechToText.notListeningStatus ||
