@@ -24,10 +24,16 @@ abstract interface class CcSpeechRecognizer {
   /// [onListeningStopped] fires whenever listening stops for any reason
   /// (final result, silence timeout, error), so UI state can reset there.
   /// [localeId] such as `vi_VN`; null uses the device's default.
+  ///
+  /// The session ends by itself after [listenFor] in total, or after
+  /// [pauseFor] without new words; null keeps the implementation's defaults.
+  /// Some platforms (many Android devices) end it sooner on their own.
   Future<bool> startListening({
     required void Function(String recognizedWords, bool hasFinal) onResult,
     void Function()? onListeningStopped,
     String? localeId,
+    Duration? listenFor,
+    Duration? pauseFor,
   });
 
   /// Stops the current session (if any) and fires its `onListeningStopped`.

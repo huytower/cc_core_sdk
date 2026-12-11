@@ -13,6 +13,8 @@ class CcNoopSpeechRecognizer implements CcSpeechRecognizer {
     required void Function(String recognizedWords, bool hasFinal) onResult,
     void Function()? onListeningStopped,
     String? localeId,
+    Duration? listenFor,
+    Duration? pauseFor,
   }) async => false;
 
   @override
@@ -21,4 +23,3 @@ class CcNoopSpeechRecognizer implements CcSpeechRecognizer {
   @override
   Future<List<String>> localeIds() async => const [];
 }
-

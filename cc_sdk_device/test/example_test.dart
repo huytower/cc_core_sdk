@@ -30,6 +30,8 @@ class _FakeSpeech implements CcSpeechRecognizer {
     required void Function(String recognizedWords, bool hasFinal) onResult,
     void Function()? onListeningStopped,
     String? localeId,
+    Duration? listenFor,
+    Duration? pauseFor,
   }) async {
     _listening = true;
     _onStopped = onListeningStopped;

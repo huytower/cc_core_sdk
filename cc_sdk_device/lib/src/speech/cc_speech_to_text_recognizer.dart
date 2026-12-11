@@ -19,8 +19,15 @@ class CcSpeechToTextRecognizer implements CcSpeechRecognizer {
   bool _initialized = false;
   Future<void> _initLock = Future.value();
   void Function()? _onListeningStopped;
+  List<String>? _localeIds;
 
   static const String _tag = 'CcSpeechToTextRecognizer';
+
+  /// Silence that ends a session when the caller sets none.
+  static const Duration defaultPauseFor = Duration(seconds: 3);
+
+  /// Longest session when the caller sets none.
+  static const Duration defaultListenFor = Duration(seconds: 45);
 
   @override
   bool get hasListening => _speech.isListening;
@@ -65,6 +72,8 @@ class CcSpeechToTextRecognizer implements CcSpeechRecognizer {
     required void Function(String recognizedWords, bool hasFinal) onResult,
     void Function()? onListeningStopped,
     String? localeId,
+    Duration? listenFor,
+    Duration? pauseFor,
   }) async {
     'startListening | localeId=$localeId'.Log(_tag);
     if (_speech.isListening) return true;
@@ -78,8 +87,8 @@ class CcSpeechToTextRecognizer implements CcSpeechRecognizer {
         onResult: (result) =>
             onResult(result.recognizedWords, result.finalResult),
         localeId: localeId,
-        pauseFor: const Duration(seconds: 3),
-        listenFor: const Duration(seconds: 45),
+        pauseFor: pauseFor ?? defaultPauseFor,
+        listenFor: listenFor ?? defaultListenFor,
         listenOptions: SpeechListenOptions(
           listenMode: ListenMode.dictation,
           partialResults: true,
@@ -96,10 +105,17 @@ class CcSpeechToTextRecognizer implements CcSpeechRecognizer {
 
   @override
   Future<List<String>> localeIds() async {
+    final cached = _localeIds;
+    if (cached != null) return cached;
     try {
       if (!await _ensureInitialized()) return const [];
       final locales = await _speech.locales();
-      return [for (final locale in locales) locale.localeId];
+      final ids = [for (final locale in locales) locale.localeId];
+      // Asking again costs a platform round trip on every tap of the mic
+      // (slow on some Android recognizers); the list does not change while
+      // the app runs. An empty answer is asked again next time.
+      if (ids.isNotEmpty) _localeIds = ids;
+      return ids;
     } catch (e) {
       'Locales failed: $e'.Log(_tag);
       return const [];
@@ -111,10 +127,13 @@ class CcSpeechToTextRecognizer implements CcSpeechRecognizer {
     final callback = _onListeningStopped;
     _onListeningStopped = null;
     try {
-      if (_speech.isListening) await _speech.stop();
-      callback?.call();
+      // Stopped even when the plugin already reports idle: its flag drops
+      // before the platform recognizer has stopped, and a recognizer left
+      // running keeps the microphone, and the battery, busy.
+      if (_initialized) await _speech.stop();
     } catch (e) {
       'Stop failed: $e'.Log(_tag);
     }
+    callback?.call();
   }
 }
