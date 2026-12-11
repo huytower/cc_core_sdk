@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/config/tokens/cc_typography_params.dart';
@@ -7,9 +9,8 @@ import '../cc_curved_navigation_item.dart';
 import '../curved/cc_curved_badge.dart';
 
 /// One destination of a stacked [CcGlassNavigationBar]: the icon with its
-/// label under it. The selected one rests in a translucent bubble (a soft
-/// gradient, a hairline rim and a glow) that fades and grows in when the tab
-/// changes.
+/// label under it. The selected one is bold, in the selected colour, slightly
+/// larger and stands on a soft drop shadow (icon and label); no background.
 ///
 /// Internal: use [CcGlassNavigationBar].
 class CcGlassNavigationBubbleTile extends StatelessWidget {
@@ -32,8 +33,8 @@ class CcGlassNavigationBubbleTile extends StatelessWidget {
   final Color selectedColor;
   final Color unselectedColor;
 
-  /// Corner radius of the bubble: the pill's own radius less the room the
-  /// bubble leaves around itself, so the two curves run parallel.
+  /// Corner radius of the tap splash: the pill's own radius less [inset], so
+  /// the two curves run parallel.
   final double radius;
   final double iconSize;
   final TextStyle labelStyle;
@@ -43,7 +44,7 @@ class CcGlassNavigationBubbleTile extends StatelessWidget {
 
   static const double minWidth = 76;
 
-  /// Room between the pill's edge and the bubble.
+  /// Room between the pill's edge and the tile.
   static const double inset = 4;
 
   /// How much larger the selected icon is drawn.
@@ -52,7 +53,6 @@ class CcGlassNavigationBubbleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = hasSelected ? selectedColor : unselectedColor;
-    final clear = selectedColor.withValues(alpha: 0);
 
     return Semantics(
       button: true,
@@ -65,27 +65,9 @@ class CcGlassNavigationBubbleTile extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: inset),
-          child: AnimatedContainer(
-            duration: duration,
-            curve: curve,
+          child: Container(
             constraints: const BoxConstraints(minWidth: minWidth),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: hasSelected
-                    ? [
-                        selectedColor.withValues(alpha: 0.12),
-                        selectedColor.withValues(alpha: 0.03),
-                      ]
-                    : [clear, clear],
-              ),
-              boxShadow: hasSelected
-                  ? context.glowShadow(selectedColor.withValues(alpha: 0.12))
-                  : const [],
-            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -100,20 +82,25 @@ class CcGlassNavigationBubbleTile extends StatelessWidget {
                     badgeTextColor: item.badgeTextColor,
                     badgeWidget: item.badgeWidget,
                     borderColor: Colors.transparent,
-                    child: _buildIcon(color),
+                    child: _buildIconWithShadow(context, color),
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
+                AnimatedDefaultTextStyle(
+                  duration: duration,
+                  curve: curve,
                   style: labelStyle.copyWith(
                     color: color,
                     fontWeight: hasSelected
                         ? CcTypographyParams.bold
                         : CcTypographyParams.medium,
+                    shadows: hasSelected ? [_shadow(context)] : const [],
+                  ),
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
                   ),
                 ),
               ],
@@ -121,6 +108,40 @@ class CcGlassNavigationBubbleTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  /// The soft drop shadow the selected icon and label stand on.
+  Shadow _shadow(BuildContext context) => Shadow(
+    color: context.ccColorScheme.shadow.withValues(alpha: 0.3),
+    blurRadius: 6,
+    offset: const Offset(0, 2),
+  );
+
+  /// The icon with a blurred copy of itself under it while selected (an image
+  /// has no text-shadow of its own).
+  Widget _buildIconWithShadow(BuildContext context, Color color) {
+    final shadow = _shadow(context);
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        AnimatedOpacity(
+          duration: duration,
+          curve: curve,
+          opacity: hasSelected ? 1 : 0,
+          child: Transform.translate(
+            offset: shadow.offset,
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(
+                sigmaX: shadow.blurSigma,
+                sigmaY: shadow.blurSigma,
+              ),
+              child: _buildIcon(shadow.color),
+            ),
+          ),
+        ),
+        _buildIcon(color),
+      ],
     );
   }
 
