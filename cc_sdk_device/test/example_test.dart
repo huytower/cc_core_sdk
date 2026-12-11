@@ -42,6 +42,9 @@ class _FakeSpeech implements CcSpeechRecognizer {
     _listening = false;
     _onStopped?.call();
   }
+
+  @override
+  Future<List<String>> localeIds() async => const ['en_US'];
 }
 
 // Keeps example/main.dart compiling and working.

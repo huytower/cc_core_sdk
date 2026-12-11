@@ -32,4 +32,10 @@ abstract interface class CcSpeechRecognizer {
 
   /// Stops the current session (if any) and fires its `onListeningStopped`.
   Future<void> stopListening();
+
+  /// Locale ids the recognizer can listen in on this device (such as
+  /// `vi_VN`, `en_US`); empty when unknown or unavailable. May prepare the
+  /// recognizer (on iOS that asks for speech permission), so call it right
+  /// before [startListening], not ahead of time.
+  Future<List<String>> localeIds();
 }

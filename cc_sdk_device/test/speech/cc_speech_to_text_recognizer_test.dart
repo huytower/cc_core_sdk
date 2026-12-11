@@ -31,6 +31,11 @@ class _FakeSpeechToText implements SpeechToText {
       case #stop:
         _listening = false;
         return Future<void>.value();
+      case #locales:
+        return Future.value([
+          LocaleName('vi_VN', 'Vietnamese'),
+          LocaleName('en_US', 'English'),
+        ]);
     }
     return super.noSuchMethod(invocation);
   }
@@ -95,5 +100,18 @@ void main() {
     );
 
     expect(await speech.startListening(onResult: (_, _) {}), isFalse);
+  });
+
+  test('lists the device locales, none when unavailable', () async {
+    expect(
+      await CcSpeechToTextRecognizer(_FakeSpeechToText()).localeIds(),
+      ['vi_VN', 'en_US'],
+    );
+    expect(
+      await CcSpeechToTextRecognizer(
+        _FakeSpeechToText(available: false),
+      ).localeIds(),
+      isEmpty,
+    );
   });
 }

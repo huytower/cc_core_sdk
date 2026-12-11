@@ -95,6 +95,18 @@ class CcSpeechToTextRecognizer implements CcSpeechRecognizer {
   }
 
   @override
+  Future<List<String>> localeIds() async {
+    try {
+      if (!await _ensureInitialized()) return const [];
+      final locales = await _speech.locales();
+      return [for (final locale in locales) locale.localeId];
+    } catch (e) {
+      'Locales failed: $e'.Log(_tag);
+      return const [];
+    }
+  }
+
+  @override
   Future<void> stopListening() async {
     final callback = _onListeningStopped;
     _onListeningStopped = null;

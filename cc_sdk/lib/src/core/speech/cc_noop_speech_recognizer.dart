@@ -17,5 +17,8 @@ class CcNoopSpeechRecognizer implements CcSpeechRecognizer {
 
   @override
   Future<void> stopListening() async {}
+
+  @override
+  Future<List<String>> localeIds() async => const [];
 }
 
