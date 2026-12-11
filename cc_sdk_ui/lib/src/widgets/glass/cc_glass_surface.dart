@@ -28,7 +28,7 @@ class CcGlassSurface extends StatelessWidget {
     required this.child,
     required this.borderRadius,
     this.density = 1,
-    this.blurSigma = 12,
+    this.blurSigma = 18,
     this.rimWidth = 1.4,
   });
 
@@ -47,20 +47,27 @@ class CcGlassSurface extends StatelessWidget {
   static const List<double> _darkFill = [0.26, 0.10];
 
   /// The fill of a panel on a light background.
-  static const List<double> _lightFill = [0.80, 0.58];
+  static const List<double> _lightFill = [0.84, 0.66];
 
   /// The rim: bright, nearly gone, bright again.
   static const List<double> _darkRim = [0.95, 0.16, 0.60];
-  static const List<double> _lightRim = [1.0, 0.30, 0.90];
+  static const List<double> _lightRim = [1.0, 0.55, 0.95];
 
   /// A hairline right outside the panel. The lit rim is white, which says
   /// nothing on a white page, so this draws the panel's outline there.
   static const Color _lightRing = Color(0x14101828);
   static const Color _darkRing = Color(0x0FFFFFFF);
 
+  /// A uniform hairline just inside the edge, all the way round: it keeps a
+  /// light panel apart from a white page where the lit rim fades out.
+  static const Color _lightEdge = Color(0x80E2E8F0);
+  static const Color _darkEdge = Color(0x1FFFFFFF);
+
   List<Color> _shades(List<double> alphas) => [
     for (final alpha in alphas)
-      CcBaseColors.white100.withValues(alpha: (alpha * density).clamp(0.0, 1.0)),
+      CcBaseColors.white100.withValues(
+        alpha: (alpha * density).clamp(0.0, 1.0),
+      ),
   ];
 
   @override
@@ -73,10 +80,7 @@ class CcGlassSurface extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: borderRadius,
         boxShadow: [
-          BoxShadow(
-            color: hasDark ? _darkRing : _lightRing,
-            spreadRadius: 1,
-          ),
+          BoxShadow(color: hasDark ? _darkRing : _lightRing, spreadRadius: 1),
           ...context.raisedShadow,
         ],
       ),
@@ -97,6 +101,7 @@ class CcGlassSurface extends StatelessWidget {
               foregroundPainter: _CcGlassRimPainter(
                 borderRadius: borderRadius,
                 colors: rim,
+                edgeColor: hasDark ? _darkEdge : _lightEdge,
                 width: rimWidth,
               ),
               child: child,
@@ -114,18 +119,28 @@ class _CcGlassRimPainter extends CustomPainter {
   const _CcGlassRimPainter({
     required this.borderRadius,
     required this.colors,
+    required this.edgeColor,
     required this.width,
   });
 
   final BorderRadius borderRadius;
   final List<Color> colors;
+  final Color edgeColor;
   final double width;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
+    final edge = borderRadius.toRRect(rect).deflate(width / 2);
     canvas.drawRRect(
-      borderRadius.toRRect(rect).deflate(width / 2),
+      edge,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..color = edgeColor,
+    );
+    canvas.drawRRect(
+      edge,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = width
@@ -142,5 +157,6 @@ class _CcGlassRimPainter extends CustomPainter {
   bool shouldRepaint(_CcGlassRimPainter old) =>
       old.borderRadius != borderRadius ||
       old.width != width ||
+      old.edgeColor != edgeColor ||
       !listEquals(old.colors, colors);
 }
