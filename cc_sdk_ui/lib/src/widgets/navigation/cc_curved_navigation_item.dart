@@ -20,6 +20,7 @@ class CcCurvedNavigationItem {
     this.badgeTextColor,
     this.badgeWidget,
     this.inactiveIconBuilder,
+    this.iconBuilder,
   });
 
   /// Icon to show when item is inactive
@@ -47,4 +48,10 @@ class CcCurvedNavigationItem {
   /// multi-colour icon), sized for [size]. The selected item keeps
   /// [activeIcon].
   final Widget Function(double size)? inactiveIconBuilder;
+
+  /// Draws the icon in both states, at [size] and in [color] (the selected or
+  /// unselected colour): an image used as a template. Used by the glass bar,
+  /// which then ignores [activeIcon], [inactiveIcon] and
+  /// [inactiveIconBuilder].
+  final Widget Function(double size, Color color)? iconBuilder;
 }

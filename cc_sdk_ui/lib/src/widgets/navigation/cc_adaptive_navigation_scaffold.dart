@@ -63,6 +63,7 @@ class CcAdaptiveNavigationScaffold extends StatefulWidget {
     this.barHeight,
     this.style = CcNavigationBarStyle.curved,
     this.glassController,
+    this.glassLayout = CcGlassNavigationLayout.inline,
   }) : assert(
          style != CcNavigationBarStyle.glass || glassController != null,
          'the glass style needs a glassController',
@@ -113,6 +114,9 @@ class CcAdaptiveNavigationScaffold extends StatefulWidget {
   /// Opens and closes [CcGlassNavigationBar]; required by
   /// [CcNavigationBarStyle.glass] and unused by the other styles.
   final CcGlassNavigationController? glassController;
+
+  /// How the glass bar lays its destinations out.
+  final CcGlassNavigationLayout glassLayout;
 
   /// Bottom insets up to this size (dp) come from a gesture indicator (iOS
   /// home indicator, Android gesture pill); larger ones from a 3-button bar.
@@ -224,6 +228,7 @@ class _CcAdaptiveNavigationScaffoldState
             widget.barHeight ?? CcAdaptiveNavigationScaffold.glassBarHeight,
         selectedColor: widget.activeColor,
         unselectedColor: widget.inactiveColor,
+        layout: widget.glassLayout,
         // The padding above already covers the system inset.
         useSafeArea: false,
       ),

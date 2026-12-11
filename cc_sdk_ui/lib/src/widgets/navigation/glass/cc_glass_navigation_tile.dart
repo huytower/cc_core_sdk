@@ -125,6 +125,8 @@ class CcGlassNavigationTile extends StatelessWidget {
   }
 
   Widget _buildIcon(Color color) {
+    final iconBuilder = item.iconBuilder;
+    if (iconBuilder != null) return iconBuilder(iconSize, color);
     final builder = item.inactiveIconBuilder;
     if (!hasSelected && builder != null) return builder(iconSize);
     return CcPackIcon(

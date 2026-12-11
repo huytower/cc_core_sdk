@@ -33,6 +33,36 @@ Widget _app(CcGlassNavigationController controller, ValueChanged<int> onTap) =>
     );
 
 void main() {
+  group('CcGlassNavigationBar stacked', () {
+    testWidgets('shows every label and switches tab on one tap', (
+      tester,
+    ) async {
+      final controller = CcGlassNavigationController();
+      final taps = <int>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            bottomNavigationBar: CcGlassNavigationBar(
+              items: _items,
+              currentIndex: 1,
+              onTap: taps.add,
+              controller: controller,
+              layout: CcGlassNavigationLayout.stacked,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      for (final label in const ['Chart', 'Entry', 'Profile']) {
+        expect(find.text(label), findsOneWidget);
+      }
+      await tester.tap(find.text('Profile'));
+      expect(taps, [2]);
+      controller.dispose();
+    });
+  });
+
   group('CcGlassNavigationBar width', () {
     testWidgets('the open pill is 20% wider, items evenly spaced', (
       tester,

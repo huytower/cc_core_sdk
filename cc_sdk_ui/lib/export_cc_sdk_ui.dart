@@ -175,6 +175,7 @@ export 'package:cc_sdk_ui/src/widgets/navigation/curved/cc_curved_navigation_til
 export 'package:cc_sdk_ui/src/widgets/navigation/curved/cc_curved_notch_painter.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/glass/cc_glass_navigation_bar.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/glass/cc_glass_navigation_controller.dart';
+export 'package:cc_sdk_ui/src/widgets/navigation/glass/cc_glass_navigation_layout.dart';
 export 'package:cc_sdk_ui/src/widgets/navigation/glass/cc_glass_navigation_tile.dart';
 export 'package:cc_sdk_ui/src/widgets/padding/cc_padding.dart';
 export 'package:cc_sdk_ui/src/widgets/padding/cc_symmetric_padding.dart';

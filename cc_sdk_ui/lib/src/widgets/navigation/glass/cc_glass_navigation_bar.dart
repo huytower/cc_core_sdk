@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -7,7 +9,9 @@ import '../../../core/extensions/cc_context_extension.dart';
 import '../../../core/extensions/common/cc_responsive_extension.dart';
 import '../../glass/cc_glass_surface.dart';
 import '../cc_curved_navigation_item.dart';
+import 'cc_glass_navigation_bubble_tile.dart';
 import 'cc_glass_navigation_controller.dart';
+import 'cc_glass_navigation_layout.dart';
 import 'cc_glass_navigation_tile.dart';
 import 'cc_stretched_width.dart';
 
@@ -41,6 +45,7 @@ class CcGlassNavigationBar extends StatelessWidget {
     this.selectedColor,
     this.unselectedColor,
     this.selectedBackgroundColor,
+    this.layout = CcGlassNavigationLayout.inline,
   }) : assert(items.length >= 2 && items.length <= 6, '2 to 6 items'),
        assert(currentIndex >= 0 && currentIndex < items.length, 'index');
 
@@ -56,6 +61,18 @@ class CcGlassNavigationBar extends StatelessWidget {
   final Color? selectedColor;
   final Color? unselectedColor;
   final Color? selectedBackgroundColor;
+
+  /// [CcGlassNavigationLayout.stacked] keeps the bar open, with every label
+  /// under its icon.
+  final CcGlassNavigationLayout layout;
+
+  /// The height a stacked tile needs: the (enlarged) icon, a gap, the label,
+  /// and the tile's and bubble's own padding.
+  static double _stackedHeightFor(double iconSize, TextStyle label) =>
+      iconSize * CcGlassNavigationBubbleTile.selectedIconScale +
+      2 +
+      (label.fontSize ?? 12) * (label.height ?? 1.5) +
+      20;
 
   /// Room left between the pill and the screen edges.
   static const double _sideMargin = 16;
@@ -83,13 +100,20 @@ class CcGlassNavigationBar extends StatelessWidget {
   Widget _buildBar(BuildContext context) {
     final motion = CcMotionTheme.of(context);
     final scheme = context.ccColorScheme;
-    final hasOpen = controller.hasExpanded;
+    final isStacked = layout == CcGlassNavigationLayout.stacked;
+    final hasOpen = isStacked || controller.hasExpanded;
+    // An icon with its label under it needs more room than a lone icon.
+    final iconSize = context.respIconSize(baseSize: 26);
+    final labelStyle = context.ccTextTheme.labelMedium!;
+    final height = isStacked
+        ? math.max(barHeight, _stackedHeightFor(iconSize, labelStyle))
+        : barHeight;
     final bottomInset = useSafeArea
         ? (MediaQuery.maybePaddingOf(context)?.bottom ?? 0)
         : 0.0;
 
     final pill = CcGlassSurface(
-      borderRadius: BorderRadius.circular(barHeight / 2),
+      borderRadius: BorderRadius.circular(height / 2),
       density: hasOpen ? 1 : _collapsedDensity,
       child: AnimatedSize(
         duration: motion.long,
@@ -104,7 +128,24 @@ class CcGlassNavigationBar extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 for (var i = 0; i < items.length; i++)
-                  if (hasOpen || i == currentIndex)
+                  if (isStacked)
+                    CcGlassNavigationBubbleTile(
+                      key: ValueKey(i),
+                      item: items[i],
+                      hasSelected: i == currentIndex,
+                      selectedColor: selectedColor ?? scheme.primary,
+                      unselectedColor:
+                          unselectedColor ?? scheme.onSurfaceVariant,
+                      iconSize: iconSize,
+                      labelStyle: labelStyle,
+                      duration: motion.medium,
+                      curve: motion.curve,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        onTap(i);
+                      },
+                    )
+                  else if (hasOpen || i == currentIndex)
                     CcGlassNavigationTile(
                       key: ValueKey(i),
                       item: items[i],
@@ -151,7 +192,7 @@ class CcGlassNavigationBar extends StatelessWidget {
               bottom: bottomInset,
             ),
             child: SizedBox(
-              height: barHeight,
+              height: height,
               child: Align(alignment: Alignment.center, child: pill),
             ),
           ),
