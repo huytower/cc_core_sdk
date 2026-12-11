@@ -33,6 +33,39 @@ Widget _app(CcGlassNavigationController controller, ValueChanged<int> onTap) =>
     );
 
 void main() {
+  group('CcGlassNavigationBar width', () {
+    testWidgets('the open pill is 20% wider, items evenly spaced', (
+      tester,
+    ) async {
+      final controller = CcGlassNavigationController();
+      await tester.pumpWidget(_app(controller, (_) {}));
+      await tester.pumpAndSettle();
+      final collapsed = tester.getSize(find.byType(CcGlassSurface)).width;
+
+      controller.expand();
+      await tester.pumpAndSettle();
+      final opened = tester.getSize(find.byType(CcGlassSurface)).width;
+      expect(opened, greaterThan(collapsed));
+
+      final icons = find.byType(CcGlassNavigationTile);
+      final centers = [
+        for (var i = 0; i < 3; i++) tester.getCenter(icons.at(i)).dx,
+      ];
+      // The tiles need their own width; the pill is 1.2x that, plus its padding.
+      final tilesWidth = [
+        for (var i = 0; i < 3; i++) tester.getSize(icons.at(i)).width,
+      ].reduce((a, b) => a + b);
+      expect(opened, closeTo(tilesWidth * 1.2 + 16, 1));
+      final gapLeft =
+          tester.getRect(icons.at(1)).left - tester.getRect(icons.at(0)).right;
+      final gapRight =
+          tester.getRect(icons.at(2)).left - tester.getRect(icons.at(1)).right;
+      expect(gapLeft, closeTo(gapRight, 0.5));
+      expect(centers[0] < centers[1] && centers[1] < centers[2], isTrue);
+      controller.dispose();
+    });
+  });
+
   group('CcGlassNavigationController', () {
     testWidgets('reveal opens the bar and closes it after the hold', (
       tester,
@@ -62,6 +95,19 @@ void main() {
       controller.reveal();
       await tester.pump(const Duration(seconds: 5));
       expect(controller.hasExpanded, isTrue);
+      controller.dispose();
+    });
+
+    test('a held bar stays hidden until released, whatever calls show', () {
+      final controller = CcGlassNavigationController();
+
+      controller.holdHidden();
+      controller.show();
+      controller.expand();
+      expect(controller.hasHidden, isTrue);
+
+      controller.releaseHidden();
+      expect(controller.hasHidden, isFalse);
       controller.dispose();
     });
 

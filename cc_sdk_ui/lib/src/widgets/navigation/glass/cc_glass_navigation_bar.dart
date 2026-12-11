@@ -9,6 +9,7 @@ import '../../glass/cc_glass_surface.dart';
 import '../cc_curved_navigation_item.dart';
 import 'cc_glass_navigation_controller.dart';
 import 'cc_glass_navigation_tile.dart';
+import 'cc_stretched_width.dart';
 
 /// A floating frosted bar that holds its destinations on a single pill.
 ///
@@ -63,6 +64,10 @@ class CcGlassNavigationBar extends StatelessWidget {
   /// as the same glass as the wide bar.
   static const double _collapsedDensity = 1.18;
 
+  /// How much wider the open pill is than its items need; the room goes
+  /// between the items, evenly.
+  static const double openWidthFactor = 1.2;
+
   /// How far down the pill slides when the user swipes it away, in multiples
   /// of its own height.
   static const double _hideOffset = 2;
@@ -92,28 +97,33 @@ class CcGlassNavigationBar extends StatelessWidget {
         alignment: Alignment.center,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: hasOpen ? 8 : 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < items.length; i++)
-                if (hasOpen || i == currentIndex)
-                  CcGlassNavigationTile(
-                    key: ValueKey(i),
-                    item: items[i],
-                    hasSelected: i == currentIndex,
-                    hasLabel: hasOpen,
-                    selectedColor: selectedColor ?? scheme.primary,
-                    unselectedColor: unselectedColor ?? scheme.onSurfaceVariant,
-                    selectedBackgroundColor: selectedBackgroundColor,
-                    iconSize: context.respIconSize(baseSize: 26),
-                    labelStyle: context.ccTextTheme.labelLarge!.copyWith(
-                      fontWeight: CcTypographyParams.bold,
+          child: CcStretchedWidth(
+            factor: hasOpen ? openWidthFactor : 1,
+            child: Row(
+              mainAxisSize: hasOpen ? MainAxisSize.max : MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  if (hasOpen || i == currentIndex)
+                    CcGlassNavigationTile(
+                      key: ValueKey(i),
+                      item: items[i],
+                      hasSelected: i == currentIndex,
+                      hasLabel: hasOpen,
+                      selectedColor: selectedColor ?? scheme.primary,
+                      unselectedColor:
+                          unselectedColor ?? scheme.onSurfaceVariant,
+                      selectedBackgroundColor: selectedBackgroundColor,
+                      iconSize: context.respIconSize(baseSize: 26),
+                      labelStyle: context.ccTextTheme.labelLarge!.copyWith(
+                        fontWeight: CcTypographyParams.bold,
+                      ),
+                      duration: motion.medium,
+                      curve: motion.curve,
+                      onTap: () => _handleTap(i),
                     ),
-                    duration: motion.medium,
-                    curve: motion.curve,
-                    onTap: () => _handleTap(i),
-                  ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
