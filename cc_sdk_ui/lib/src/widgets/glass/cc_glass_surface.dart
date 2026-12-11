@@ -28,8 +28,8 @@ class CcGlassSurface extends StatelessWidget {
     required this.child,
     required this.borderRadius,
     this.density = 1,
-    this.blurSigma = 18,
-    this.rimWidth = 1.4,
+    this.blurSigma = 12,
+    this.rimWidth = 1,
   });
 
   final Widget child;
@@ -47,21 +47,31 @@ class CcGlassSurface extends StatelessWidget {
   static const List<double> _darkFill = [0.26, 0.10];
 
   /// The fill of a panel on a light background.
-  static const List<double> _lightFill = [0.84, 0.66];
+  static const List<double> _lightFill = [0.66, 0.58];
 
   /// The rim: bright, nearly gone, bright again.
   static const List<double> _darkRim = [0.95, 0.16, 0.60];
-  static const List<double> _lightRim = [1.0, 0.55, 0.95];
+  static const List<double> _lightRim = [0.9, 0.55, 0.8];
 
-  /// A hairline right outside the panel. The lit rim is white, which says
-  /// nothing on a white page, so this draws the panel's outline there.
-  static const Color _lightRing = Color(0x14101828);
+  /// A hairline right outside a dark panel.
   static const Color _darkRing = Color(0x0FFFFFFF);
 
   /// A uniform hairline just inside the edge, all the way round: it keeps a
   /// light panel apart from a white page where the lit rim fades out.
-  static const Color _lightEdge = Color(0x80E2E8F0);
+  static const Color _lightEdge = Color(0xB8FFFFFF);
   static const Color _darkEdge = Color(0x1FFFFFFF);
+
+  /// Light panels float on two shadows: a wide ambient one for lift and a
+  /// tight contact one that keeps the foot of the pill crisp.
+  static const List<BoxShadow> _lightShadows = [
+    BoxShadow(color: Color(0x1A0F172A), offset: Offset(0, 8), blurRadius: 24),
+    BoxShadow(
+      color: Color(0x120F172A),
+      offset: Offset(0, 2),
+      blurRadius: 6,
+      spreadRadius: -1,
+    ),
+  ];
 
   List<Color> _shades(List<double> alphas) => [
     for (final alpha in alphas)
@@ -79,10 +89,12 @@ class CcGlassSurface extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: borderRadius,
-        boxShadow: [
-          BoxShadow(color: hasDark ? _darkRing : _lightRing, spreadRadius: 1),
-          ...context.raisedShadow,
-        ],
+        boxShadow: hasDark
+            ? [
+                const BoxShadow(color: _darkRing, spreadRadius: 1),
+                ...context.raisedShadow,
+              ]
+            : _lightShadows,
       ),
       child: ClipRRect(
         borderRadius: borderRadius,
