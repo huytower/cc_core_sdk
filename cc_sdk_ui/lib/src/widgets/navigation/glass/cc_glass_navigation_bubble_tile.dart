@@ -19,6 +19,7 @@ class CcGlassNavigationBubbleTile extends StatelessWidget {
     required this.hasSelected,
     required this.selectedColor,
     required this.unselectedColor,
+    required this.radius,
     required this.iconSize,
     required this.labelStyle,
     required this.duration,
@@ -30,6 +31,10 @@ class CcGlassNavigationBubbleTile extends StatelessWidget {
   final bool hasSelected;
   final Color selectedColor;
   final Color unselectedColor;
+
+  /// Corner radius of the bubble: the pill's own radius less the room the
+  /// bubble leaves around itself, so the two curves run parallel.
+  final double radius;
   final double iconSize;
   final TextStyle labelStyle;
   final Duration duration;
@@ -37,7 +42,9 @@ class CcGlassNavigationBubbleTile extends StatelessWidget {
   final VoidCallback onTap;
 
   static const double minWidth = 76;
-  static const double _radius = 24;
+
+  /// Room between the pill's edge and the bubble.
+  static const double inset = 4;
 
   /// How much larger the selected icon is drawn.
   static const double selectedIconScale = 1.1;
@@ -54,34 +61,29 @@ class CcGlassNavigationBubbleTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         customBorder: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(_radius),
+          borderRadius: BorderRadius.circular(radius),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: inset),
           child: AnimatedContainer(
             duration: duration,
             curve: curve,
             constraints: const BoxConstraints(minWidth: minWidth),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(_radius),
+              borderRadius: BorderRadius.circular(radius),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: hasSelected
                     ? [
-                        selectedColor.withValues(alpha: 0.16),
-                        selectedColor.withValues(alpha: 0.05),
+                        selectedColor.withValues(alpha: 0.12),
+                        selectedColor.withValues(alpha: 0.03),
                       ]
                     : [clear, clear],
               ),
-              border: Border.all(
-                color: hasSelected
-                    ? selectedColor.withValues(alpha: 0.28)
-                    : clear,
-              ),
               boxShadow: hasSelected
-                  ? context.glowShadow(selectedColor.withValues(alpha: 0.2))
+                  ? context.glowShadow(selectedColor.withValues(alpha: 0.12))
                   : const [],
             ),
             child: Column(

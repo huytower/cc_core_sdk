@@ -72,7 +72,8 @@ class CcGlassNavigationBar extends StatelessWidget {
       iconSize * CcGlassNavigationBubbleTile.selectedIconScale +
       2 +
       (label.fontSize ?? 12) * (label.height ?? 1.5) +
-      20;
+      12 +
+      2 * CcGlassNavigationBubbleTile.inset;
 
   /// Room left between the pill and the screen edges.
   static const double _sideMargin = 16;
@@ -136,6 +137,7 @@ class CcGlassNavigationBar extends StatelessWidget {
                       selectedColor: selectedColor ?? scheme.primary,
                       unselectedColor:
                           unselectedColor ?? scheme.onSurfaceVariant,
+                      radius: height / 2 - CcGlassNavigationBubbleTile.inset,
                       iconSize: iconSize,
                       labelStyle: labelStyle,
                       duration: motion.medium,
