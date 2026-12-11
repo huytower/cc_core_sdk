@@ -94,7 +94,7 @@ class CcGlassNavigationBubbleTile extends StatelessWidget {
                     fontWeight: hasSelected
                         ? CcTypographyParams.bold
                         : CcTypographyParams.medium,
-                    shadows: hasSelected ? [_shadow(context)] : const [],
+                    shadows: hasSelected ? [_labelShadow(context)] : const [],
                   ),
                   child: Text(
                     item.label,
@@ -116,6 +116,14 @@ class CcGlassNavigationBubbleTile extends StatelessWidget {
     color: context.ccColorScheme.shadow.withValues(alpha: 0.3),
     blurRadius: 6,
     offset: const Offset(0, 2),
+  );
+
+  /// The selected label's shadow: only a faint separation from the surface,
+  /// tight to the letters, so it never reads as a halo.
+  Shadow _labelShadow(BuildContext context) => Shadow(
+    color: context.ccColorScheme.shadow.withValues(alpha: 0.06),
+    blurRadius: 1.5,
+    offset: const Offset(0, 0.8),
   );
 
   /// The icon with a blurred copy of itself under it while selected (an image
