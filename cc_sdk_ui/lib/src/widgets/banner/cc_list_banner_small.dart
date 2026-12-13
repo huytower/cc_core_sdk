@@ -50,10 +50,12 @@ class CcListBannerSmall extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: description != null && description!.isNotEmpty
-          ? context.respDim(55)
-          : context.respDim(50),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: context.respDim(
+          description != null && description!.isNotEmpty ? 55 : 50,
+        ),
+      ),
       child: ClipRRect(
         borderRadius: context.brXxl,
         child: BackdropFilter(

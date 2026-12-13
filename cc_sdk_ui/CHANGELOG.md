@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `CcListBannerSmall` grows to fit wrapped descriptions and larger text.
 - `CcCategoryGroupItem.iconBuilder` (passed through `CcCategoryGroupSection` to `CcCategoryChip`): draws the
   chip's icon in place of the one `iconCode` names, for a style that has artwork of its own.
 - `CcSettingsTile`: a short trailing value sits right beside the chevron (it was left-aligned in a 120 dp box).
