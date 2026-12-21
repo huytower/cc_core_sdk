@@ -50,9 +50,9 @@ abstract final class CcOrientationPolicy {
     if (logicalSize.isEmpty) return;
     final orientations = orientationsFor(logicalSize);
     if (identical(orientations, _appliedOrientations)) return;
-    _appliedOrientations = orientations;
     try {
       await SystemChrome.setPreferredOrientations(orientations);
+      _appliedOrientations = orientations;
     } catch (e) {
       'Error applying orientation policy: $e'.Log();
     }

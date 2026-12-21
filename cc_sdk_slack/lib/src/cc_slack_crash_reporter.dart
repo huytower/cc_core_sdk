@@ -63,17 +63,21 @@ class CcSlackCrashReporter implements CcCrashReporter {
         return;
       }
       if (CcSlackAlertSupport.hasIgnored(error, ignoredErrors)) {
-        '🔇 Ignored error, not sent: ${CcSlackAlertSupport.headline(error)}'
-            .Log(_tag);
+        '🔇 Ignored error, not sent'.Log(_tag);
         return;
       }
-      final key = CcSlackAlertSupport.headline(error);
+      await CcSlackAlertSupport.ensureLoaded();
+      final key = CcSlackAlertSupport.throttleKey(error);
       if (CcSlackAlertSupport.hasThrottled(key)) {
         '⏳ Throttled duplicate alert for "$key"'.Log(_tag);
         return;
       }
-      final device = await _deviceSummary();
       final appCheck = await _attestation?.statusDescription() ?? 'n/a';
+      if (appCheck.startsWith('Failed') || appCheck.startsWith('Unverified')) {
+        '🛡️ Skipping Slack alert: attestation $appCheck'.Log(_tag);
+        return;
+      }
+      final device = await _deviceSummary();
       final message = format(
         error,
         stackTrace,
@@ -84,7 +88,7 @@ class CcSlackCrashReporter implements CcCrashReporter {
         time: DateTime.now(),
       );
       if (await _webhook.post(message)) {
-        CcSlackAlertSupport.markSent(key);
+        await CcSlackAlertSupport.markSent(key);
       }
     } catch (e) {
       '❌ Failed to send error alert: $e'.Log(_tag);
@@ -102,15 +106,20 @@ class CcSlackCrashReporter implements CcCrashReporter {
     required DateTime time,
   }) {
     final title = fatal ? '*🚨 Fatal error*' : '*⚠️ Error reported*';
+    final safeHeadline = CcSlackAlertSupport.sanitize(
+      CcSlackAlertSupport.headline(error),
+      maxLength: 200,
+    );
+    final safeReason = CcSlackAlertSupport.sanitize(reason, maxLength: 160);
     final where = CcSlackAlertSupport.whereFromStack(
       stackTrace?.toString() ?? '',
     );
     final when = CcSlackAlertSupport.localTimestamp(time);
     return [
       title,
-      "• *what's wrong*: `${CcSlackAlertSupport.headline(error)}`",
+      "• *what's wrong*: `$safeHeadline`",
       '• *where*: `$where`',
-      '• *reason*: `$reason`',
+      '• *reason*: `$safeReason`',
       '• *device*: $device',
       '• *app check*: `$appCheck`; *when*: $when',
     ].join('\n');

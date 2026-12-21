@@ -22,7 +22,9 @@ extension CcLoggerExtension<T> on T {
     bool hasLargeString = false,
     String tagName = 'logger:~~~/',
   ]) {
-    if (!CcSdkConfig.current.enableLogger) return this;
+    // Never emit .Log() output outside debug mode, even if hasLargeString or
+    // ENABLE_LOGGER is set.
+    if (!kDebugMode || !CcSdkConfig.current.enableLogger) return this;
 
     if (hasLargeString) {
       developer.log(
@@ -33,8 +35,6 @@ extension CcLoggerExtension<T> on T {
       return this;
     }
 
-    // Serialize only when the line is actually written.
-    if (!kDebugMode) return this;
     final content = _ccLogContent(this);
     developer.log(
       tag.isEmpty ? content : '[$tag] $content',

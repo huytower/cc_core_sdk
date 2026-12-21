@@ -12,6 +12,7 @@ environment:
 resolution: workspace
 
 dependencies:
+  crypto: ^3.0.0
   catcher_2: ^2.1.12
   cc_sdk:
     path: ../cc_sdk

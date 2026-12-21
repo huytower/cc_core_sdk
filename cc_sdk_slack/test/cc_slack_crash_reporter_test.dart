@@ -1,4 +1,5 @@
 import 'package:cc_sdk_slack/export_cc_sdk_slack.dart';
+import 'package:cc_sdk_slack/src/cc_slack_alert_support.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -75,6 +76,48 @@ void main() {
     await expectLater(
       reporter.recordError(Exception('x'), null, reason: 'test'),
       completes,
+    );
+  });
+
+  test('format redacts emails, tokens, and URL query strings', () {
+    final message = CcSlackCrashReporter.format(
+      Exception(
+        'Failed for user@example.com with Bearer abc123 '
+        'at https://api.example.com/v1/sync?token=secret99',
+      ),
+      null,
+      reason: 'token=xyz123',
+      fatal: false,
+      device: 'n/a',
+      appCheck: 'Verified',
+      time: DateTime(2026),
+    );
+
+    expect(message, isNot(contains('user@example.com')));
+    expect(message, isNot(contains('abc123')));
+    expect(message, isNot(contains('secret99')));
+    expect(message, isNot(contains('xyz123')));
+    expect(message, contains('[redacted-email]'));
+    expect(message, contains('Bearer [redacted]'));
+  });
+
+  test('throttleKey hashes error headline without retaining PII', () {
+    CcSlackAlertSupport.resetThrottle();
+    final err = Exception('Auth failed for user@example.com token=secret99');
+    final key = CcSlackAlertSupport.throttleKey(err);
+
+    expect(key, hasLength(64));
+    expect(key, isNot(contains('user@example.com')));
+    expect(key, isNot(contains('secret99')));
+    expect(CcSlackAlertSupport.hasThrottled(key), isFalse);
+
+    CcSlackAlertSupport.markSent(key);
+    expect(CcSlackAlertSupport.hasThrottled(key), isTrue);
+    expect(
+      CcSlackAlertSupport.throttleKey(
+        Exception('Auth failed for user@example.com token=secret99'),
+      ),
+      equals(key),
     );
   });
 }

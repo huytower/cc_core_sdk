@@ -1,14 +1,91 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cc_sdk/export_cc_sdk.dart';
+import 'package:crypto/crypto.dart';
+
 /// Pieces shared by the Slack error alerts (`CcSlackHandler` for Catcher2
 /// reports, `CcSlackCrashReporter` for `CcCrashReporter` calls). Internal.
 class CcSlackAlertSupport {
   CcSlackAlertSupport._();
 
   /// Identical alerts within this window are sent once.
-  static const Duration throttleWindow = Duration(minutes: 5);
+  static const Duration throttleWindow = Duration(minutes: 15);
+
+  /// Maximum Slack crash alerts per device per calendar day.
+  static const int dailyQuota = 10;
 
   /// Last send time per alert key, shared by every Slack alert so the same
   /// error reaching both paths is posted once.
   static final Map<String, DateTime> _lastSent = {};
+  static String _quotaDate = '';
+  static int _dailyCount = 0;
+  static Future<void>? _loading;
+
+  static final RegExp _emailPattern = RegExp(
+    r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',
+  );
+  static final RegExp _bearerPattern = RegExp(
+    r'Bearer\s+[A-Za-z0-9\-._~+/]+=*',
+    caseSensitive: false,
+  );
+  static final RegExp _secretParamPattern = RegExp(
+    r'(token|key|secret|password|apikey|api_key)\s*[:=]\s*\S+',
+    caseSensitive: false,
+  );
+  static final RegExp _queryPattern = RegExp(r'(https?://[^\s?]+)\?[^\s]+');
+
+  /// Loads persisted throttle/quota state once (best-effort, never throws).
+  static Future<void> ensureLoaded({File? stateFile}) =>
+      _loading ??= _load(stateFile);
+
+  static Future<void> _load(File? stateFile) async {
+    try {
+      final file = stateFile ?? await _stateFile();
+      if (!file.existsSync()) return;
+      final decoded = jsonDecode(await file.readAsString());
+      if (decoded is! Map<String, dynamic>) return;
+      _quotaDate = decoded['date'] as String? ?? '';
+      _dailyCount = (decoded['count'] as num?)?.toInt() ?? 0;
+      final legacy = decoded['version'] != 2;
+      final keys = decoded['keys'];
+      if (keys is Map) {
+        for (final entry in keys.entries) {
+          final ms = (entry.value as num?)?.toInt();
+          if (ms != null) {
+            _lastSent[legacy
+                ? throttleKey(entry.key.toString())
+                : entry.key.toString()] = DateTime.fromMillisecondsSinceEpoch(
+              ms,
+            );
+          }
+        }
+      }
+      if (legacy) await _persistBestEffort(DateTime.now(), stateFile: file);
+    } catch (_) {
+      // Ignore persistence errors (e.g. unit tests without path_provider).
+    }
+  }
+
+  /// Redacts emails, tokens, URL query strings, and caps length.
+  static String sanitize(String input, {int maxLength = 200}) {
+    var out = input
+        .replaceAll(_emailPattern, '[redacted-email]')
+        .replaceAll(_bearerPattern, 'Bearer [redacted]')
+        .replaceAllMapped(
+          _secretParamPattern,
+          (m) => '${m.group(1)}=[redacted]',
+        )
+        .replaceAllMapped(_queryPattern, (m) => '${m.group(1)}?[redacted]')
+        .trim();
+    if (out.length > maxLength) {
+      out = '${out.substring(0, maxLength - 1)}…';
+    }
+    return out;
+  }
+
+  static String throttleKey(Object? error) =>
+      sha256.convert(utf8.encode(headline(error))).toString();
 
   /// The first line of [error]: the alert's title and throttle key.
   static String headline(Object? error) =>
@@ -23,20 +100,80 @@ class CcSlackAlertSupport {
     return ignored.any((pattern) => text.contains(pattern));
   }
 
-  /// Whether [key] was sent less than [throttleWindow] ago.
+  /// Whether [key] was sent less than [throttleWindow] ago or daily quota is hit.
   static bool hasThrottled(String key, {DateTime? now}) {
+    final current = now ?? DateTime.now();
+    if (hasExceededDailyQuota(now: current)) return true;
     final last = _lastSent[key];
     if (last == null) return false;
-    return (now ?? DateTime.now()).difference(last) < throttleWindow;
+    return current.difference(last) < throttleWindow;
   }
 
-  /// Records that [key] was sent.
-  static void markSent(String key, {DateTime? now}) {
-    _lastSent[key] = now ?? DateTime.now();
+  static bool hasExceededDailyQuota({DateTime? now}) {
+    final today = _dayKey(now ?? DateTime.now());
+    if (_quotaDate != today) return false;
+    return _dailyCount >= dailyQuota;
   }
 
-  /// Clears the throttle; for tests.
-  static void resetThrottle() => _lastSent.clear();
+  /// Records that [key] was sent and persists state best-effort.
+  static Future<void> markSent(
+    String key, {
+    DateTime? now,
+    File? stateFile,
+  }) async {
+    final current = now ?? DateTime.now();
+    final today = _dayKey(current);
+    if (_quotaDate != today) {
+      _quotaDate = today;
+      _dailyCount = 0;
+    }
+    _dailyCount++;
+    _lastSent[key] = current;
+    await _persistBestEffort(current, stateFile: stateFile);
+  }
+
+  /// Clears the throttle and quota; for tests.
+  static void resetThrottle() {
+    _lastSent.clear();
+    _quotaDate = '';
+    _dailyCount = 0;
+    _loading = null;
+  }
+
+  static String _dayKey(DateTime t) {
+    final local = t.toLocal();
+    return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
+        '${local.day.toString().padLeft(2, '0')}';
+  }
+
+  static Future<File> _stateFile() async {
+    final logFile = await CcCrashLogPaths.resolveLogFile();
+    return File(
+      '${logFile.parent.path}${Platform.pathSeparator}cc_slack_alert_state.json',
+    );
+  }
+
+  static Future<void> _persistBestEffort(
+    DateTime now, {
+    File? stateFile,
+  }) async {
+    try {
+      final file = stateFile ?? await _stateFile();
+      final cutoff = now.subtract(throttleWindow);
+      final activeKeys = <String, int>{
+        for (final e in _lastSent.entries)
+          if (e.value.isAfter(cutoff)) e.key: e.value.millisecondsSinceEpoch,
+      };
+      await file.writeAsString(
+        jsonEncode({
+          'version': 2,
+          'date': _quotaDate,
+          'count': _dailyCount,
+          'keys': activeKeys,
+        }),
+      );
+    } catch (_) {}
+  }
 
   /// The first app frame of [stackTrace] (`package:` path and member),
   /// skipping Flutter, Catcher2 and Dart's async machinery.

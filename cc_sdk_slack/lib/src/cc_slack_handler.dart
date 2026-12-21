@@ -34,7 +34,8 @@ class CcSlackHandler extends ReportHandler {
       return false;
     }
 
-    final errorKey = CcSlackAlertSupport.headline(report.error);
+    await CcSlackAlertSupport.ensureLoaded();
+    final errorKey = CcSlackAlertSupport.throttleKey(report.error);
     if (CcSlackAlertSupport.hasThrottled(errorKey)) {
       '[CatcherSlack] ⏳ Throttling duplicate Slack alert for "$errorKey"'.Log(
         'CcSlackHandler',
@@ -50,7 +51,7 @@ class CcSlackHandler extends ReportHandler {
       );
       final success = await _webhook.post(messageText);
       if (success) {
-        CcSlackAlertSupport.markSent(errorKey);
+        await CcSlackAlertSupport.markSent(errorKey);
       }
       return success;
     } catch (e) {

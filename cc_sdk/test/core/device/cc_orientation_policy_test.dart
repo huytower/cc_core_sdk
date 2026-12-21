@@ -24,6 +24,21 @@ void main() {
         .setMockMethodCallHandler(SystemChannels.platform, null);
   });
 
+  test('retries after a platform failure', () async {
+    var attempts = 0;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'SystemChrome.setPreferredOrientations') {
+        attempts++;
+        if (attempts == 1) throw PlatformException(code: 'transient');
+      }
+      return null;
+    });
+    await CcOrientationPolicy.apply(const Size(360, 800));
+    await CcOrientationPolicy.apply(const Size(360, 800));
+    await CcOrientationPolicy.apply(const Size(360, 800));
+    expect(attempts, 2);
+  });
+
   group('orientationsFor', () {
     const cases = <String, (Size, bool)>{
       'small phone': (Size(320, 640), true),
