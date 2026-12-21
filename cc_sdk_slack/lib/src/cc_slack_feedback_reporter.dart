@@ -1,16 +1,15 @@
 import 'package:cc_sdk/export_cc_sdk.dart';
 
-import 'cc_slack_webhook.dart';
-
-/// [CcFeedbackReporter] that posts feedback to a Slack Incoming Webhook.
+/// [CcFeedbackReporter] that sends formatted feedback through a server relay.
 ///
 /// An identical message sent again within [duplicateWindow] (a double tap)
 /// is dropped. Never throws.
 class CcSlackFeedbackReporter implements CcFeedbackReporter {
-  CcSlackFeedbackReporter({required String webhookUrl})
-    : _webhook = CcSlackWebhook(webhookUrl, logTag: _tag);
+  CcSlackFeedbackReporter({
+    required Future<bool> Function(String text) sendMessage,
+  }) : _sendMessage = sendMessage;
 
-  final CcSlackWebhook _webhook;
+  final Future<bool> Function(String text) _sendMessage;
   String? _lastMessage;
   DateTime? _lastSentAt;
 
@@ -22,11 +21,6 @@ class CcSlackFeedbackReporter implements CcFeedbackReporter {
     CcFeedback feedback, {
     CcFeedbackLabels labels = CcFeedbackLabels.english,
   }) async {
-    if (!_webhook.hasConfigured) {
-      '❌ Feedback not sent: no Slack webhook URL configured'.Log(_tag);
-      return false;
-    }
-
     final message = format(feedback, labels);
     final now = DateTime.now();
     if (_lastMessage == message &&
@@ -37,10 +31,24 @@ class CcSlackFeedbackReporter implements CcFeedbackReporter {
       );
       return false;
     }
+    // Reserve the message before awaiting so concurrent taps are deduplicated.
     _lastMessage = message;
     _lastSentAt = now;
-
-    return _webhook.post(message);
+    try {
+      final hasSent = await _sendMessage(message);
+      if (!hasSent && _lastMessage == message) {
+        _lastMessage = null;
+        _lastSentAt = null;
+      }
+      return hasSent;
+    } catch (_) {
+      if (_lastMessage == message) {
+        _lastMessage = null;
+        _lastSentAt = null;
+      }
+      'Feedback relay failed'.Log(_tag);
+      return false;
+    }
   }
 
   /// The Slack message (mrkdwn) for [feedback].

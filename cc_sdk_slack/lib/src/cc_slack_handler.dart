@@ -3,36 +3,28 @@ import 'package:catcher_2/model/platform_type.dart';
 import 'package:cc_sdk/export_cc_sdk.dart';
 
 import 'cc_slack_alert_support.dart';
-import 'cc_slack_webhook.dart';
 
-/// A [ReportHandler] for Catcher2 that forwards structured crash reports to Slack via
-/// an Incoming Webhook URL.
+/// A Catcher2 [ReportHandler] that sends reports through an injected relay.
 ///
-/// The app passes the webhook URL (a secret, never hardcoded). Add it to the
-/// release/profile handlers, e.g.
-/// `CcCatcherBootstrap.releaseOptions(file, remoteHandlers: [CcSlackHandler(
-/// webhookUrl: url, attestation: attestation)])`.
+/// Example: `CcSlackHandler(sendMessage: sendCrashMessage)`.
+/// The sender owns server authentication; no Slack credential enters the app.
 class CcSlackHandler extends ReportHandler {
-  final CcSlackWebhook _webhook;
+  final Future<bool> Function(String text) _sendMessage;
 
   /// Adds the attestation state to each report; omitted when null.
   final CcAppAttestation? _attestation;
 
-  CcSlackHandler({required String webhookUrl, CcAppAttestation? attestation})
-    : _webhook = CcSlackWebhook(webhookUrl, logTag: 'CcSlackHandler'),
-      _attestation = attestation;
+  CcSlackHandler({
+    required Future<bool> Function(String text) sendMessage,
+    CcAppAttestation? attestation,
+  }) : _sendMessage = sendMessage,
+       _attestation = attestation;
 
   @override
   Future<bool> handle(Report report, _) async {
     '[CatcherSlack] 🚨 Handling crash report with Catcher2...'.Log(
       'CcSlackHandler',
     );
-
-    if (!_webhook.hasConfigured) {
-      '[CatcherSlack] ❌ Cannot send report to Slack: no webhook URL configured'
-          .Log('CcSlackHandler');
-      return false;
-    }
 
     await CcSlackAlertSupport.ensureLoaded();
     final errorKey = CcSlackAlertSupport.throttleKey(report.error);
@@ -49,15 +41,13 @@ class CcSlackHandler extends ReportHandler {
         report,
         appCheckStatus: appCheckStatus,
       );
-      final success = await _webhook.post(messageText);
+      final success = await _sendMessage(messageText);
       if (success) {
         await CcSlackAlertSupport.markSent(errorKey);
       }
       return success;
     } catch (e) {
-      '[CatcherSlack] ❌ Failed to process crash report: $e'.Log(
-        'CcSlackHandler',
-      );
+      '[CatcherSlack] Failed to relay crash report'.Log('CcSlackHandler');
       return false;
     }
   }

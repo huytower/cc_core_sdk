@@ -10,6 +10,13 @@ interfaces only; this package is the one place that imports Firebase SDKs.
 | `CcCrashReporter` | `CcFirebaseCrashReporter` | `firebase_crashlytics` |
 | `CcAppAttestation` | `CcFirebaseAppAttestation` | `firebase_app_check` |
 
+`CcFirebaseMessageRelay` sends `{channel, text}` to an injected `HttpsCallable`
+and accepts only `{ok: true}`. The app registers the callable with its region,
+name and timeout. It automatically uses the Firebase SDK token attachment;
+server-side App Check/auth enforcement remains the backend's responsibility.
+Transient rejection backs off per channel; messages are bounded to 3500 UTF-16
+code units. No payload, token or underlying provider credential is logged.
+
 ## Setup
 
 1. Add `cc_sdk_firebase` (path dependency) to the app.

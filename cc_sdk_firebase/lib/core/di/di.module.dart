@@ -14,8 +14,11 @@ import 'package:cc_sdk_firebase/src/analytics/cc_firebase_analytics.dart'
 import 'package:cc_sdk_firebase/src/cc_firebase_module.dart' as _i727;
 import 'package:cc_sdk_firebase/src/crash_reporting/cc_firebase_crash_reporter.dart'
     as _i597;
+import 'package:cc_sdk_firebase/src/messaging/cc_firebase_message_relay.dart'
+    as _i476;
 import 'package:cc_sdk_firebase/src/security/cc_firebase_app_attestation.dart'
     as _i915;
+import 'package:cloud_functions/cloud_functions.dart' as _i809;
 import 'package:firebase_analytics/firebase_analytics.dart' as _i398;
 import 'package:firebase_app_check/firebase_app_check.dart' as _i56;
 import 'package:firebase_crashlytics/firebase_crashlytics.dart' as _i141;
@@ -34,6 +37,8 @@ class CcSdkFirebasePackageModule extends _i526.MicroPackageModule {
         () => ccFirebaseModule.firebaseAppCheck);
     gh.lazySingleton<_i597.CcFirebaseCrashReporter>(
         () => _i597.CcFirebaseCrashReporter(gh<_i141.FirebaseCrashlytics>()));
+    gh.lazySingleton<_i476.CcFirebaseMessageRelay>(
+        () => _i476.CcFirebaseMessageRelay(gh<_i809.HttpsCallable>()));
     gh.lazySingleton<_i54.CcAiClient>(() => _i897.CcFirebaseAiClient(
           gh<_i54.CcCrashReporter>(),
           gh<_i831.CcFirebaseAiConfig>(),

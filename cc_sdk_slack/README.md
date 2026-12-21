@@ -1,15 +1,26 @@
 # cc_sdk_slack
 
-Slack (Incoming Webhook) implementations of `cc_sdk` capabilities. Only this
-package knows about Slack; nothing in it is translated or app-specific.
+Slack message formatting and reporting through an injected server relay.
+The package contains no direct webhook HTTP transport and accepts no Slack URL.
 
-| Capability | Class | Used as |
-|---|---|---|
-| Crash alerts | `CcSlackHandler` | Catcher2 `ReportHandler`, passed in `CcCatcherBootstrap.releaseOptions(remoteHandlers: [...])` |
-| User feedback | `CcSlackFeedbackReporter` | `CcFeedbackReporter` (register it in the app's DI) |
+| Capability | Class |
+|---|---|
+| Caught/uncaught errors | `CcSlackCrashReporter` as `CcCrashReporter` |
+| Catcher2 reports | `CcSlackHandler` as `ReportHandler` |
+| User feedback | `CcSlackFeedbackReporter` as `CcFeedbackReporter` |
 
-Both take the webhook URL from the app (a secret: never commit it). Message
-captions for feedback come translated from the app as `CcFeedbackLabels`.
+Inject `Future<bool> Function(String text) sendMessage` into each reporter.
+The sender must authenticate to your backend and return true only after its
+acknowledgement. For Firebase, use `CcFirebaseMessageRelay` from
+`cc_sdk_firebase`; the app selects the callable, region and channel.
 
-Webhook URLs ship inside the app binary and can be extracted. For a public app,
-consider a server-side proxy and implement `CcFeedbackReporter` against it.
+```dart
+CcSlackFeedbackReporter(
+  sendMessage: (text) => relay.send(channel: 'feedback', text: text),
+);
+```
+
+The server owns Slack credentials, input validation and enforcement.
+The local duplicate throttle and crash quota only reduce accidental traffic.
+Feedback captions still come from the app as translated `CcFeedbackLabels`.
+The example is an offline UI demonstration using `CcNoopFeedbackReporter`.

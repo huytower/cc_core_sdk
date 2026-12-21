@@ -47,11 +47,11 @@ void main() {
     expect(find.text('Not sent'), findsOneWidget);
   });
 
-  testWidgets('without a webhook URL the Slack reporter sends nothing', (
-    tester,
-  ) async {
+  testWidgets('a rejected relay delivery is shown as not sent', (tester) async {
     await tester.pumpWidget(
-      CcSdkSlackExampleApp(reporter: CcSlackFeedbackReporter(webhookUrl: '')),
+      CcSdkSlackExampleApp(
+        reporter: CcSlackFeedbackReporter(sendMessage: (_) async => false),
+      ),
     );
 
     await tester.tap(find.text('Send'));

@@ -4,6 +4,10 @@
 
 ### Breaking (next release: 3.0.0)
 
+- Removed direct Incoming Webhook delivery and the `webhookUrl` argument from
+  all reporters/handlers. Migration: inject `sendMessage` backed by an
+  authenticated server relay; keep Slack credentials on that server.
+
 - Methods that answer yes/no use the `has` prefix too: `isIgnored` -> `hasIgnored`, `isThrottled` -> `hasThrottled`.
   Migration: rename the calls.
 - Booleans use the `has` prefix instead of `is` (root `AGENTS.md`

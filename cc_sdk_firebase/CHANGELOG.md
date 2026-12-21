@@ -19,6 +19,10 @@
 
 ### Other
 
+- Added `CcFirebaseMessageRelay` for the `{channel, text}` callable contract,
+  with strict acknowledgement, bounded messages and per-channel transient
+  backoff. Register an `HttpsCallable` in the app composition root.
+
 - Added `example/main.dart` and tests; `test/example_test.dart` keeps the example working. `firebase_core` is a dev dependency, used only by the example.
 
 ## 2.0.0

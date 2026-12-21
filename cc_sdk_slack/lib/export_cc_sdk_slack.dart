@@ -1,6 +1,6 @@
-/// Slack (Incoming Webhook) implementations of cc_sdk capabilities.
+/// Slack message formatting and reporting through an injected server relay.
 ///
-/// The app constructs them with its webhook URLs (secrets, never in code):
+/// The app constructs reporters with an authenticated sendMessage callback:
 /// `CcSlackHandler` for Catcher2 crash alerts, `CcSlackCrashReporter` as a
 /// `CcCrashReporter` (caught and uncaught errors), `CcSlackFeedbackReporter` as
 /// the `CcFeedbackReporter`.

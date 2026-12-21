@@ -44,12 +44,15 @@ void main() {
     expect(message, contains('*Nội dung:* (chưa nhập)'));
   });
 
-  test('does not send without a webhook URL', () async {
-    final reporter = CcSlackFeedbackReporter(webhookUrl: '  ');
+  test('returns false when the relay rejects delivery', () async {
+    final reporter = CcSlackFeedbackReporter(sendMessage: (_) async => false);
     expect(await reporter.send(const CcFeedback(text: 'x')), isFalse);
   });
 
-  test('crash handler without a webhook URL reports nothing', () {
-    expect(() => CcSlackHandler(webhookUrl: ''), returnsNormally);
+  test('crash handler accepts an injected relay', () {
+    expect(
+      () => CcSlackHandler(sendMessage: (_) async => false),
+      returnsNormally,
+    );
   });
 }

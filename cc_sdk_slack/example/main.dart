@@ -1,25 +1,11 @@
-// Minimal example of cc_sdk_slack: user feedback sent to a Slack incoming
-// webhook through the CcFeedbackReporter interface from cc_sdk.
-//
-// Run with your own webhook (the SDK never reads --dart-define itself; the app
-// does and passes the value in):
-//   flutter run example/main.dart --dart-define=SLACK_WEBHOOK_URL=https://hooks.slack.com/...
-//
-// Crash alerts use the same webhook through Catcher2:
-//   Catcher2Options(DialogReportMode(), [
-//     CcSlackHandler(webhookUrl: url, attestation: appAttestation),
-//   ])
+// Offline UI example: replace the no-op reporter with
+// CcSlackFeedbackReporter(sendMessage: authenticatedRelaySender) in your app.
+// Keep Slack credentials on the server; never pass a webhook into the binary.
 import 'package:cc_sdk/export_cc_sdk.dart';
-import 'package:cc_sdk_slack/export_cc_sdk_slack.dart';
 import 'package:flutter/material.dart';
 
 void main() {
-  const webhookUrl = String.fromEnvironment('SLACK_WEBHOOK_URL');
-  runApp(
-    CcSdkSlackExampleApp(
-      reporter: CcSlackFeedbackReporter(webhookUrl: webhookUrl),
-    ),
-  );
+  runApp(const CcSdkSlackExampleApp(reporter: CcNoopFeedbackReporter()));
 }
 
 class CcSdkSlackExampleApp extends StatelessWidget {

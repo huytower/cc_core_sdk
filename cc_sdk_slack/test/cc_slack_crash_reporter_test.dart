@@ -70,8 +70,8 @@ void main() {
     expect(message, contains('*where*: `Unknown location`'));
   });
 
-  test('sends nothing without a webhook URL and never throws', () async {
-    final reporter = CcSlackCrashReporter(webhookUrl: '');
+  test('never throws when the relay rejects delivery', () async {
+    final reporter = CcSlackCrashReporter(sendMessage: (_) async => false);
 
     await expectLater(
       reporter.recordError(Exception('x'), null, reason: 'test'),

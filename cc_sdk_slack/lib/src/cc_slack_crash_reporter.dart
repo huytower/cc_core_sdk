@@ -1,10 +1,9 @@
 import 'package:cc_sdk/export_cc_sdk.dart';
 
 import 'cc_slack_alert_support.dart';
-import 'cc_slack_webhook.dart';
 
-/// [CcCrashReporter] that posts each recorded error to a Slack Incoming
-/// Webhook: errors caught in code (`recordError` from a catch block) as well
+/// [CcCrashReporter] that relays each recorded error to Slack through an
+/// injected sender: errors caught in code (`recordError` from a catch block) as well
 /// as uncaught ones forwarded by `CcCrashReporterHandler`.
 ///
 /// The same error (first line of its message) is posted at most once per
@@ -16,7 +15,7 @@ import 'cc_slack_webhook.dart';
 /// CcCompositeCrashReporter([
 ///   crashlytics,
 ///   CcSlackCrashReporter(
-///     webhookUrl: url,
+///     sendMessage: (text) => relay.send(channel: 'crash', text: text),
 ///     deviceInfo: deviceInfo,
 ///     ignoredErrors: [RegExp('Too many attempts')],
 ///   ),
@@ -24,11 +23,11 @@ import 'cc_slack_webhook.dart';
 /// ```
 class CcSlackCrashReporter implements CcCrashReporter {
   CcSlackCrashReporter({
-    required String webhookUrl,
+    required Future<bool> Function(String text) sendMessage,
     CcDeviceInfoService? deviceInfo,
     CcAppAttestation? attestation,
     this.ignoredErrors = const [],
-  }) : _webhook = CcSlackWebhook(webhookUrl, logTag: _tag),
+  }) : _sendMessage = sendMessage,
        _deviceInfo = deviceInfo,
        _attestation = attestation;
 
@@ -37,7 +36,7 @@ class CcSlackCrashReporter implements CcCrashReporter {
   /// a rate limit, which says nothing about a bug in the app.
   final List<Pattern> ignoredErrors;
 
-  final CcSlackWebhook _webhook;
+  final Future<bool> Function(String text) _sendMessage;
 
   /// Adds app version and device to each alert; omitted when null.
   final CcDeviceInfoService? _deviceInfo;
@@ -58,10 +57,6 @@ class CcSlackCrashReporter implements CcCrashReporter {
     bool fatal = false,
   }) async {
     try {
-      if (!_webhook.hasConfigured) {
-        '❌ Error not sent: no Slack webhook URL configured'.Log(_tag);
-        return;
-      }
       if (CcSlackAlertSupport.hasIgnored(error, ignoredErrors)) {
         '🔇 Ignored error, not sent'.Log(_tag);
         return;
@@ -87,11 +82,11 @@ class CcSlackCrashReporter implements CcCrashReporter {
         appCheck: appCheck,
         time: DateTime.now(),
       );
-      if (await _webhook.post(message)) {
+      if (await _sendMessage(message)) {
         await CcSlackAlertSupport.markSent(key);
       }
     } catch (e) {
-      '❌ Failed to send error alert: $e'.Log(_tag);
+      'Error relay failed'.Log(_tag);
     }
   }
 

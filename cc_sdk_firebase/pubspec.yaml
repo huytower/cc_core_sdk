@@ -14,6 +14,7 @@ resolution: workspace
 dependencies:
   cc_sdk:
     path: ../cc_sdk
+  cloud_functions: ^7.1.0
   firebase_ai: ^5.1.0
   firebase_analytics: ^13.0.1
   firebase_app_check: ^0.5.1
