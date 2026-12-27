@@ -1,45 +1,59 @@
 # OWASP Mobile Security Integration Guide (Reusable)
 
-Tài liệu này ghi lại danh sách các biện pháp bảo mật theo **OWASP Mobile Top 10 (2024)** và **OWASP MASVS** được tích hợp vào bộ khung tái sử dụng (`cc_core_sdk`, `cc_micro_features`, và App Shell / CI template), nhằm tái sử dụng nhất quán khi áp dụng cho các dự án Flutter khác nhau.
+This guide describes reusable Android/iOS controls in the SDK and the contracts
+a consuming application must supply. It is a scoped integration checklist, not
+a claim of complete OWASP MASVS coverage or release certification.
 
-> **Nguyên tắc tái sử dụng:** Tài liệu và cơ chế trong `cc_core_sdk` / `cc_micro_features` phải giữ **project-blind** (không gắn logic nghiệp vụ riêng của từng app). Các phần phụ thuộc cấu hình app (env, keystore, backend relay, rules) được chuẩn hóa thành contract/template để từng dự án nối vào.
+## Source and evidence boundary
 
----
+Reviewed on 27 December 2026 against SDK revision `0130690f`. Current source
+takes precedence over older implementation notes. An SDK control does not prove
+the consuming app's build flags, backend enforcement, OS behavior or production
+configuration. App-specific migration models and business policy belong to the
+application, outside the SDK.
 
-Các trạng thái bên dưới phản ánh working tree tích hợp với app ở lần đối chiếu ngày 21/12/2026. Đây là bằng chứng triển khai/test local, chưa xác nhận toàn bộ OWASP hoặc bản phát hành đạt yêu cầu. Khi tái sử dụng SDK, cần kiểm lại manifest, cấu hình CI, endpoint và backend của từng ứng dụng. Migration tài chính thuộc app_config của ứng dụng; không đưa model hoặc chính sách nghiệp vụ vào SDK.
+## Controls and ownership
 
-## 1. Danh sách Security Controls (OWASP Mobile Top 10 2024 + MASVS)
+| Item | Relevant risk | Current reusable behavior / application responsibility | Verification boundary |
+|---|---|---|---|
+| 1 — Transport | M5 Insecure Communication; M8 Security Misconfiguration; MASVS-NETWORK-1 | The app owns endpoint policy, Dio interceptors and native transport configuration. Preserve normal certificate validation. The SDK does not establish a universal HTTPS policy for every client. | Test each transport and the effective release configuration. A configurable app interceptor is not proof of all network traffic. |
+| 2 — WebView | M4 Insufficient Input/Output Validation; M8; MASVS-PLATFORM-2 | The companion micro-feature package provides remote navigation policy and a separate bundled-document policy. Callers supply approved URLs/assets and language scripts. The SDK core owns neither app URLs nor legal content. | Navigation delegates do not control every HTML subresource. Verify native redirects, links, back navigation and required content. |
+| 3 — Diagnostic relay | M1 Improper Credential Usage; M6 Inadequate Privacy Controls | `CcSlackCrashReporter`, `CcSlackFeedbackReporter` and `CcSlackHandler` receive an injected `sendMessage` callback. Direct webhook transport is removed. The optional Firebase capability's `CcFirebaseMessageRelay` sends channel/text to an injected callable, limits text and accepts only `{ok: true}`; transient failures back off per channel. | The app owns callable name/region/timeout and the server owns credentials. Server authentication, App Check enforcement, schema, quotas, redaction and delivery guarantees must be assessed separately. Available client tokens do not prove server authorization. |
+| 4 — Permissions | M6; M8; MASVS-PRIVACY-1 | The consuming app declares only permissions required by its enabled capabilities and requests them at the point of use. | Inspect merged Android/iOS artifacts and test allow/deny/revoke flows. |
+| 5 — Backup | M9 Insecure Data Storage; M6; MASVS-STORAGE-2 | The consuming app classifies device-bound stores, keys, session caches and diagnostics, then supplies Android legacy/modern and iOS backup policy. | Verify actual paths, newly created files, restore and device transfer. Exclusions can remove recovery of local-only data; document that product policy explicitly. |
+| 6 — Local storage | M9; MASVS-STORAGE-1; MASVS-CRYPTO-2 | The app owns encryption configuration, OS-backed key lifecycle and any migration. Use supported libraries; preserve authoritative records and fail closed on unreadable state. No app-specific ledger migration API is supplied by this SDK. | Test complete persisted records, interruption recovery and missing/unavailable keys. Native key/file behavior and startup performance require device evidence. |
+| 7 — Server authorization | M3 Insecure Authentication/Authorization; MASVS-AUTH-1 | The backend owns identity, ownership, entitlement and business-invariant enforcement. Local feature flags and client attestation checks do not grant server permission. | Verify the actual backend source, compatible client protocol, positive/negative tests and deployed configuration for each app. |
+| 8a — Supply chain | M2 Inadequate Supply Chain Security; MASVS-CODE-3 | Consuming repositories own lockfiles, pinned Actions, dependency review and vulnerability checks. | Pinning inputs alone does not establish reproducible artifacts or absence of vulnerabilities. Record clean-checkout CI and dependency inventory results. |
+| 8b — Signing / binary protection | M8; M7 Insufficient Binary Protections | The application owns release signing, native shrinking, Dart obfuscation and symbol retention. Never fall back to debug signing for distribution. | Inspect the commands that produce the distributed artifact, its signature and debug settings. A PR smoke-build flag does not configure a separate store lane. |
+| 8c — Diagnostics | M6; M9; MASVS-STORAGE-2 | `CcLoggerExtension.Log()` returns before formatting outside debug mode or when `CcSdkConfig.current.enableLogger` is false, including `hasLargeString`. Diagnostic reporters and crash files are separate paths. | The logger guard is not automatic redaction for other reporters. Review payloads, local state, retention and successful-upload cleanup independently. |
 
-| Mục | Tên Rootcause Security (OWASP / MASVS) | Mục tiêu | Tóm tắt Solution (Reusable) | Trạng thái |
-|---|---|---|---|---|
-| **8c** | **M6** Inadequate Privacy Controls, **M9** Insecure Data Storage (`MASVS-STORAGE-2`) | Ngăn rò rỉ dữ liệu nhạy cảm (prompt, phản hồi AI, số tiền, PII, OTP) qua log console và đảm bảo logger tắt hoàn toàn ở bản release. | 1. **Hard-gate release mode** trong `CcLoggerExtension.Log()` (`cc_sdk`): `if (!kDebugMode \|\| !CcSdkConfig.current.enableLogger) return this;` ngay đầu hàm (chặn cả `hasLargeString: true`).<br>2. **Env flag gate** ở `PrjEnv`: kết hợp `!kReleaseMode && bool.fromEnvironment(...)` cho `enableLogger` & `enableLoggerDio`.<br>3. **Dio logger**: tắt `printRequestData` & `printResponseData` mặc định.<br>4. **Redaction**: xóa/che nội dung nhạy cảm (prompt, response, amount, email, SĐT, OTP), chỉ giữ loại sự kiện, mã lỗi, `length`/`count` và trace ID.<br>5. **Crash log file**: `CcCrashLogPaths` lưu `catcher_crash.log` phục vụ upload khi khởi động lại và `clearLogFile()` ngay sau khi upload thành công. | Đã có guard, redaction và chuyển headline cũ sang ID dedup trong file quota; test mở lại file đã qua |
-| **8a** | **M2** Inadequate Supply Chain Security (`MASVS-CODE-3`) | Đảm bảo build tái lập (reproducible), tránh dependency/GitHub Action bị thay đổi ngầm hoặc chứa CVE đã biết. | 1. Ghim GitHub Actions theo **commit SHA** thay vì tag động.<br>2. Theo dõi `pubspec.lock` trong git.<br>3. Tách PR cập nhật dependency tự động (Dependabot/Renovate) để duyệt riêng và chạy `analyze`/`test` trên Linux/macOS trước khi merge. | App đã ghim Actions và enforce lockfile. Lockfile và Dependabot đã stage để review |
-| **8b** | **M8** Security Misconfiguration | Ngăn phát hành bản build ký bằng debug key hoặc tạo artifact không kiểm soát khi thiếu release upload key. | Tách rõ quy trình compile/test local với bước ký release trong Gradle/CI; tuyệt đối không fallback sang `debug` signing cho cấu hình `release` phân phối. | Gradle đã bỏ debug fallback. Chờ xác nhận artifact |
-| **1** | **M5** Insecure Communication, **M8** Security Misconfiguration (`MASVS-NETWORK-1`) | Bảo vệ kênh truyền dữ liệu: cho phép `http`/`https` tự do ở `debug`, bắt buộc `https:443` ở `release` và có cờ CI/CD điều chỉnh khi cần. | 1. `EnvironmentRunner` chặn `disableSsl: true`.<br>2. `PrjEnv.enforceHttps443` (`!kDebugMode && bool.fromEnvironment('ENFORCE_HTTPS_443', defaultValue: true)`) cho phép CI/CD qua `env/prod.json` kiểm soát.<br>3. `RequestInterceptor` kiểm `uri.scheme == 'https' && uri.port == 443` khi `enforceHttps443` bật.<br>4. Android tách `src/debug/res/xml/network_security_config.xml` (`cleartextTrafficPermitted="true"`) và `src/main/res/xml/network_security_config.xml` (`false`). | Có guard và test Dio. Cấu hình release cần kiểm trên artifact |
-| **2** | **M4** Insufficient Input/Output Validation, **M8** Security Misconfiguration (`MASVS-PLATFORM-2`) | Kiểm soát URL, scheme và phạm vi thực thi của WebView khi hiển thị tài liệu/nội dung web. | `WebCubit` / `WebPage` (`cc_micro_features`) fail-closed khi URL rỗng, chỉ cho `https:443` cùng origin, hỗ trợ `allowedHosts`/`allowedPaths` allowlist và `enableJavaScript` theo caller (mặc định tắt). App cấu hình allowlist cho `app-qltc.vercel.app` (`/login`, `/terms-of-service`, `/privacy-policy`, `/delete-account`). | 7 test policy qua. LegalDocumentPage có guard riêng cho bundled assets; giữ JS ngôn ngữ và sibling links được caller duyệt. Chờ native |
-| **3** | **M1** Improper Credential Usage (`MASVS-STORAGE-1`, `MASVS-AUTH-1`) | Giảm thiểu rủi ro lộ/spam Slack webhook khi giữ tích hợp trực tiếp ở client (chưa có backend relay). | **#feedback**: Giới hạn chỉ logged-in user mới thấy & gửi được (`ReviewFeedbackSection`, `AppRatingSheet`, `ProfileHelpSheet`).<br>**#crash**: Cho phép guest/anonymous/logged-in, tăng cường bảo vệ bằng persistent throttle (`15m`) + daily quota (`10/ngày/thiết bị`), circuit breaker (`429`/`5xx` backoff `15m→1h`), scrub PII/token & giới hạn payload, App Check attestation gate, và tách 2 webhook riêng biệt trong `PrjEnv`. | Một phần. Người dùng xác nhận chưa có relay; credential và Slack delivery release còn pending. Giữ Crashlytics và reporter hiện hữu |
-| **4** | **M6** Inadequate Privacy Controls, **M8** Security Misconfiguration (`MASVS-PRIVACY-1`) | Giới hạn quyền truy cập thiết bị (storage, location, camera, mic) theo nguyên tắc tối thiểu. | Gỡ bỏ quyền thừa (`MANAGE_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `READ_EXTERNAL_STORAGE`, `WRITE_INTERNAL_STORAGE`, `NSLocationAlwaysAndWhenInUseUsageDescription`), dùng system picker/scoped storage và chỉ xin quyền đúng lúc người dùng kích hoạt tính năng (trì hoãn location khi offline). | Đã sửa manifest nguồn. Chờ kiểm bản merge và thiết bị |
-| **5** | **M9** Insecure Data Storage, **M6** Inadequate Privacy Controls (`MASVS-STORAGE-2`) | Ngăn dữ liệu nhạy cảm rò rỉ qua backup đám mây hoặc chuyển thiết bị ngoài ý muốn. | Phân loại dữ liệu trước khi cấu hình: loại trừ secret/session cache khỏi Android `data_extraction_rules.xml` & iOS backup; giữ phương án phục hồi hợp lệ cho dữ liệu người dùng/guest. | App có cả Android legacy/modern exclusions và iOS directory exclusions cho device-bound stores/cache. Guest/pending giữ local, cloud chỉ phục hồi phần đã sync đúng UID. Chờ native restore/transfer |
-| **6** | **M9** Insecure Data Storage (`MASVS-STORAGE-1`, `MASVS-CRYPTO-2`) | Bảo vệ dữ liệu lưu cục bộ (Hive/local DB) bằng mã hóa cấp ứng dụng khi thiết bị bị truy cập file trái phép. | Dùng thư viện chuẩn và khóa lưu qua cơ chế OS (Keychain/Keystore); thiết kế migration an toàn (sao chép sang box mã hóa, đối chiếu toàn vẹn, giữ bản gốc nếu lỗi). | App đã có migration trước khi mở box, detached adapter copies, so sánh toàn bộ serialization và marker/recovery fail-closed. 14 ca recovery cùng 2 fixture đủ bảy box qua. Chờ native kill/low-disk/lock và đo boot |
-| **7** | **M3** Insecure Authentication/Authorization (`MASVS-AUTH-1`) | Đảm bảo phân quyền và ownership được thực thi phía server, không tin cậy kiểm tra ở client. | Enforce `uid` ownership và ràng buộc dữ liệu trên server (Firestore Rules / Backend API), có bộ test âm/dương trên emulator và đối chiếu staging trước khi deploy. | Đã đối chiếu rules production chỉ đọc và kiểm candidate trên emulator; chờ staging |
+## Relay contract
 
-**Bằng chứng 21/12/2026.** Analyzer root, app_config và cc_micro_features sạch; 41 test App Shell (gồm 2 fixture migration đủ bảy box và bootstrap/transport), 20 test app_config và 7 WebView policy test qua. Thêm 10 regression test tài chính/account/wallet qua. Lần review cũng chạy 23 test sync client, 25 Slack, 4 Dio và 3 Firestore emulator test qua. Chưa chạy native build/thiết bị hoặc triển khai backend/rules. Codec migration của app cô lập Hive CE binary implementation được pin vì chưa có public record codec; nâng dependency cần chạy lại fixture compatibility. Đây là quyết định riêng của app, không là API mới của SDK.
+The Firebase adapter attaches available App Check and authentication tokens.
+It sends `{channel, text}` to the injected callable and reports success only
+for `{ok: true}`. Text is bounded to 3500 UTF-16 code units without splitting
+a surrogate pair. Transient rejection backs off independently for each channel.
 
----
+This adapter does not supply server-side identity policy, durable deduplication,
+shared quotas or exactly-once delivery. The host app must define those guarantees
+and preserve its supported guest/user flows. Keep webhook credentials out of
+client source, dart-defines, examples and distributed binaries.
 
-## 2. Quy trình áp dụng cho dự án mới (Reuse Checklist)
+## Applying the checklist to another project
 
-Khi tích hợp OWASP vào một dự án mới sử dụng `cc_core_sdk` và `cc_micro_features`:
+1. Configure SDK logging through the app composition root; review all diagnostics
+   for credentials and private content.
+2. Wire capability interfaces through constructor injection. Supply app-owned
+   relay and transport settings without introducing app configuration into core.
+3. Inventory endpoints, WebViews and permissions before changing their policies.
+4. Define backup, recovery and key lifecycle together. If existing stores need
+   migration, verify persisted records and recovery before enabling normal access.
+5. Verify backend authorization independently of client guards and rollout flags.
+6. Inspect every distribution lane for signing, protection flags and symbol
+   handling; run affected analyzers/tests and record their actual revision.
+7. Keep local tests, emulator checks, native acceptance and production deployment
+   evidence separate. Record untested controls and accepted exceptions explicitly.
 
-1. **Bước 1 — Logger & Env (8c):**
-   - Kế thừa `cc_sdk` bản đã có release-mode guard trong `CcLoggerExtension.Log()`.
-   - Cấu hình `PrjEnv` với `!kReleaseMode` cho `ENABLE_LOGGER` và `ENABLE_LOGGER_DIO`.
-   - Rà soát toàn bộ `.Log(` trong dự án mới: chỉ log event, mã lỗi, `id`/`traceId`, độ dài/số lượng; không log PII, token, OTP, prompt, hoặc số tiền.
-2. **Bước 2 — CI & Signing (8a, 8b):**
-   - Ghim SHA cho GitHub Actions, track `pubspec.lock`, tách release signing khỏi debug fallback.
-3. **Bước 3 — Network, Credentials & Platform (1, 2, 3, 4):**
-   - Áp HTTPS/TLS guard, bỏ secret khỏi `--dart-define` release, rà manifest/Info.plist permissions, và cấu hình allowlist cho WebView.
-4. **Bước 4 — Storage, Backup & Server Auth (5, 6, 7):**
-   - Phân loại dữ liệu backup, thiết kế migration mã hóa local DB (nếu cần), và viết emulator tests cho server rules.
-5. **Kiểm chứng trước khi merge:**
-   - Chạy `flutter analyze` và `flutter test` trên các package bị ảnh hưởng; ghi rõ phạm vi đã kiểm tra và các hạng mục cần test thủ công trên thiết bị thật.
+The integration record for a consuming app must include its own source links,
+acceptance checks and outstanding release gates. Do not copy one app's historical
+test counts or production observations as evidence for another app.
