@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `CcSocialLoginButton` constrains long labels to the available button width on narrow layouts.
 - `CcListBannerSmall` grows to fit wrapped descriptions and larger text.
 - `CcCategoryGroupItem.iconBuilder` (passed through `CcCategoryGroupSection` to `CcCategoryChip`): draws the
   chip's icon in place of the one `iconCode` names, for a style that has artwork of its own.

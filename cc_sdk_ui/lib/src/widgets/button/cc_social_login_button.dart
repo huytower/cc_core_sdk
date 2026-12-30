@@ -87,11 +87,13 @@ class CcSocialLoginButton extends StatelessWidget {
         children: [
           _getIcon(),
           SizedBox(width: context.respPadding(CcPaddingParams.DESC_MD)),
-          CcText(
-            label ?? _getButtonText(),
-            textStyle: context.ccTextTheme.bodyMedium?.copyWith(
-              color: _getTextColor(context),
-              fontWeight: CcTypographyParams.semiBold,
+          Flexible(
+            child: CcText(
+              label ?? _getButtonText(),
+              textStyle: context.ccTextTheme.bodyMedium?.copyWith(
+                color: _getTextColor(context),
+                fontWeight: CcTypographyParams.semiBold,
+              ),
             ),
           ),
         ],
