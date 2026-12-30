@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `CcSettingsGroup.decoration` supports a caller-provided themed surface, including gradients and shadows.
+- `CcSocialLoginButton` centers its icon and shrink-wrapped label together, keeps side padding on narrow
+  buttons, and scales the Google artwork to its responsive canvas size.
 - `CcSocialLoginButton` constrains long labels to the available button width on narrow layouts.
 - `CcListBannerSmall` grows to fit wrapped descriptions and larger text.
 - `CcCategoryGroupItem.iconBuilder` (passed through `CcCategoryGroupSection` to `CcCategoryChip`): draws the

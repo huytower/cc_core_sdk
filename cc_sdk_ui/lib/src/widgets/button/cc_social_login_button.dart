@@ -75,6 +75,9 @@ class CcSocialLoginButton extends StatelessWidget {
     final baseButton = Container(
       height: context.respDim(48),
       width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: context.respPadding(CcPaddingParams.SPACE_SM),
+      ),
       decoration: BoxDecoration(
         color: _getBackgroundColor(context),
         borderRadius: BorderRadius.circular(
@@ -88,9 +91,13 @@ class CcSocialLoginButton extends StatelessWidget {
           _getIcon(),
           SizedBox(width: context.respPadding(CcPaddingParams.DESC_MD)),
           Flexible(
-            child: CcText(
+            // A bare paragraph shrink-wraps; CcText's Align fills the loose width.
+            child: Text(
               label ?? _getButtonText(),
-              textStyle: context.ccTextTheme.bodyMedium?.copyWith(
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: context.ccTextTheme.bodyMedium?.copyWith(
                 color: _getTextColor(context),
                 fontWeight: CcTypographyParams.semiBold,
               ),
@@ -186,6 +193,8 @@ class _GoogleIcon extends StatelessWidget {
 class _GoogleIconPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 24, size.height / 24);
     final paint = Paint()..style = PaintingStyle.fill;
 
     // Google G logo
@@ -228,6 +237,7 @@ class _GoogleIconPainter extends CustomPainter {
       false,
       paint,
     );
+    canvas.restore();
   }
 
   @override

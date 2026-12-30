@@ -25,6 +25,7 @@ class CcSettingsGroup extends StatelessWidget {
     this.titleBadge,
     this.collapsed = false,
     this.onToggle,
+    this.decoration,
   }) : assert(
          title != null ||
              (titleBadge == null && onToggle == null && !collapsed),
@@ -46,16 +47,21 @@ class CcSettingsGroup extends StatelessWidget {
   /// Makes the header tappable and shows its chevron.
   final VoidCallback? onToggle;
 
+  /// Optional themed surface for a highlighted group; defaults to the settings surface.
+  final BoxDecoration? decoration;
+
   @override
   Widget build(BuildContext context) {
     final scheme = context.ccColorScheme;
     final lineColor = scheme.outlineVariant.withAlpha(10);
     return Container(
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: context.brMd,
-        border: Border.all(color: lineColor),
-      ),
+      decoration:
+          decoration ??
+          BoxDecoration(
+            color: scheme.surface,
+            borderRadius: context.brMd,
+            border: Border.all(color: lineColor),
+          ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
